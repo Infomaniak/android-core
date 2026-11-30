@@ -38,9 +38,13 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.serializerOrNull
+import kotlin.reflect.typeOf
 import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -139,9 +143,38 @@ object ApiController {
             is JsonElement -> body.toString()
             is String -> body
             null -> "null"
-            else -> json.encodeToString(body)
+            // Dynamic bodies whose static type has no serializer (e.g. heterogeneous maps previously serialized
+            // by Gson) fall back to a Gson-compatible conversion, while typed bodies keep their real serializer.
+            else -> {
+                val serializer = serializerOrNull(typeOf<T>())
+                if (serializer != null) json.encodeToString(serializer, body)
+                else body.toRequestBodyJsonElement().toString()
+            }
         }
         return toJson.toRequestBody(jsonMediaType)
+    }
+
+    /**
+     * Converts dynamic request bodies, which Gson used to serialize by reflection, into [JsonElement]s.
+     * Follows Gson's defaults: null map values are omitted, and null collection elements are kept as nulls.
+     */
+    @PublishedApi
+    internal fun Any?.toRequestBodyJsonElement(): JsonElement = when (this) {
+        null -> JsonNull
+        is JsonElement -> this
+        is String -> JsonPrimitive(this)
+        is Boolean -> JsonPrimitive(this)
+        is Char -> JsonPrimitive(toString())
+        is Number -> JsonPrimitive(this)
+        is Map<*, *> -> buildJsonObject {
+            forEach { (key, value) -> if (value != null) put(key.toString(), value.toRequestBodyJsonElement()) }
+        }
+        is Iterable<*> -> buildJsonArray { forEach { add(it.toRequestBodyJsonElement()) } }
+        is Array<*> -> buildJsonArray { forEach { add(it.toRequestBodyJsonElement()) } }
+        else -> throw IllegalArgumentException(
+            "Unsupported request body of type ${this.javaClass.name}: " +
+                "use an @Serializable model, a String, a JsonElement, or collections of those."
+        )
     }
 
     class RefreshTokenException : Exception()
