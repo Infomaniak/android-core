@@ -68,10 +68,14 @@ object ApiController {
 
         ignoreUnknownKeys = true
         coerceInputValues = true
-
-        // Match Gson's previous behavior of omitting null properties from request bodies.
-        explicitNulls = false
     }
+
+    /**
+     * Encoding-only config, left separate from [json] so response decoding behavior stays unchanged:
+     * matches Gson's previous behavior of omitting null properties from request bodies.
+     */
+    @PublishedApi
+    internal val requestBodyJson = Json(from = json) { explicitNulls = false }
 
     /**
      * Executes an API request to the given URL with the specified parameters.
@@ -147,7 +151,7 @@ object ApiController {
             // by Gson) fall back to a Gson-compatible conversion, while typed bodies keep their real serializer.
             else -> {
                 val serializer = serializerOrNull(typeOf<T>())
-                if (serializer != null) json.encodeToString(serializer, body)
+                if (serializer != null) requestBodyJson.encodeToString(serializer, body)
                 else body.toRequestBodyJsonElement().toString()
             }
         }
