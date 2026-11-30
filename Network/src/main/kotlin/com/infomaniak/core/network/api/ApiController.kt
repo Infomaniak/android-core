@@ -38,7 +38,9 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
 import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
@@ -62,6 +64,9 @@ object ApiController {
 
         ignoreUnknownKeys = true
         coerceInputValues = true
+
+        // Match Gson's previous behavior of omitting null properties from request bodies.
+        explicitNulls = false
     }
 
     /**
@@ -72,7 +77,6 @@ object ApiController {
         url: String,
         method: ApiMethod,
         okHttpClient: OkHttpClient,
-        useKotlinxSerialization: Boolean = false,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)? = null,
     ): T {
         return executeRequest(
@@ -80,7 +84,6 @@ object ApiController {
             method,
             generateRequestBody(JsonNull),
             okHttpClient,
-            useKotlinxSerialization,
             buildErrorResult,
         )
     }
@@ -90,11 +93,10 @@ object ApiController {
         method: ApiMethod,
         body: B?,
         okHttpClient: OkHttpClient,
-        useKotlinxSerialization: Boolean = false,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)? = null,
     ): T {
         val requestBody: RequestBody = generateRequestBody(body)
-        return executeRequest(url, method, requestBody, okHttpClient, useKotlinxSerialization, buildErrorResult)
+        return executeRequest(url, method, requestBody, okHttpClient, buildErrorResult)
     }
 
     @Deprecated(
@@ -105,7 +107,6 @@ object ApiController {
         url: String,
         method: ApiMethod,
         okHttpClient: OkHttpClient = DefaultHttpClientProvider.okHttpClient,
-        useKotlinxSerialization: Boolean = false,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)? = null,
     ): T {
         return executeRequestBlocking(
@@ -113,21 +114,23 @@ object ApiController {
             method,
             generateRequestBody(JsonNull),
             okHttpClient,
-            useKotlinxSerialization,
             buildErrorResult,
         )
     }
 
+    @Deprecated(
+        message = "This method is blocking. As much as possible, use the suspended version: `callApi()`.",
+        replaceWith = ReplaceWith("callApi")
+    )
     inline fun <reified T, reified B> callApiBlocking(
         url: String,
         method: ApiMethod,
         body: B?,
         okHttpClient: OkHttpClient = DefaultHttpClientProvider.okHttpClient,
-        useKotlinxSerialization: Boolean = false,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)? = null,
     ): T {
         val requestBody: RequestBody = generateRequestBody(body)
-        return executeRequestBlocking(url, method, requestBody, okHttpClient, useKotlinxSerialization, buildErrorResult)
+        return executeRequestBlocking(url, method, requestBody, okHttpClient, buildErrorResult)
     }
 
     inline fun <reified T> generateRequestBody(body: T?): RequestBody {
@@ -152,7 +155,6 @@ object ApiController {
         method: ApiMethod,
         requestBody: RequestBody,
         okHttpClient: OkHttpClient,
-        useKotlinxSerialization: Boolean,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)?,
     ): T {
         var bodyResponse = ""
@@ -170,12 +172,12 @@ object ApiController {
                         }
                         createErrorResponse(
                             InternalTranslatedErrorCode.UnknownError,
-                            InternalErrorPayload(ServerErrorException(bodyResponse), useKotlinxSerialization, bodyResponse),
+                            InternalErrorPayload(ServerErrorException(bodyResponse), bodyResponse),
                             buildErrorResult = buildErrorResult,
                         )
                     }
                     bodyResponse.isBlank() -> createInternetErrorResponse(buildErrorResult = buildErrorResult)
-                    else -> createApiResponse<T>(useKotlinxSerialization, bodyResponse, headers = response.headers)
+                    else -> createApiResponse<T>(bodyResponse, headers = response.headers)
                 }
             }
         } catch (exception: CancellationException) {
@@ -198,7 +200,7 @@ object ApiController {
 
                 createErrorResponse(
                     internalErrorCode = InternalTranslatedErrorCode.UnknownError,
-                    payload = InternalErrorPayload(exception, useKotlinxSerialization, bodyResponse),
+                    payload = InternalErrorPayload(exception, bodyResponse),
                     buildErrorResult = buildErrorResult,
                 )
             }
@@ -218,7 +220,6 @@ object ApiController {
         method: ApiMethod,
         requestBody: RequestBody,
         okHttpClient: OkHttpClient,
-        useKotlinxSerialization: Boolean,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)?,
     ): T {
         var bodyResponse = ""
@@ -236,12 +237,12 @@ object ApiController {
                         }
                         createErrorResponse(
                             InternalTranslatedErrorCode.UnknownError,
-                            InternalErrorPayload(ServerErrorException(bodyResponse), useKotlinxSerialization, bodyResponse),
+                            InternalErrorPayload(ServerErrorException(bodyResponse), bodyResponse),
                             buildErrorResult = buildErrorResult,
                         )
                     }
                     bodyResponse.isBlank() -> createInternetErrorResponse(buildErrorResult = buildErrorResult)
-                    else -> createApiResponse<T>(useKotlinxSerialization, bodyResponse, response.headers)
+                    else -> createApiResponse<T>(bodyResponse, response.headers)
                 }
             }
         } catch (exception: CancellationException) {
@@ -264,7 +265,7 @@ object ApiController {
 
                 createErrorResponse(
                     InternalTranslatedErrorCode.UnknownError,
-                    InternalErrorPayload(exception, useKotlinxSerialization, bodyResponse),
+                    InternalErrorPayload(exception, bodyResponse),
                     buildErrorResult = buildErrorResult,
                 )
             }
@@ -290,8 +291,7 @@ object ApiController {
         }
         .build()
 
-    @Suppress("UNUSED_PARAMETER")
-    inline fun <reified T> createApiResponse(useKotlinxSerialization: Boolean, bodyResponse: String, headers: Headers): T {
+    inline fun <reified T> createApiResponse(bodyResponse: String, headers: Headers): T {
         val apiResponse = json.decodeFromString<T>(bodyResponse)
 
         if (apiResponse is ApiResponse<*> && apiResponse.result == ApiResponseStatus.ERROR) {
@@ -330,7 +330,6 @@ object ApiController {
 
     data class InternalErrorPayload(
         val exception: Exception? = null,
-        val useKotlinxSerialization: Boolean? = null,
         val bodyResponse: String? = null,
     )
 
@@ -339,9 +338,14 @@ object ApiController {
     fun createDetailedApiError(errorCode: ErrorCodeTranslated, payload: InternalErrorPayload? = null): ApiError {
         return ApiError(
             code = errorCode.code,
-            contextJson = errorCode.runCatching {
-                payload?.bodyResponse?.let { json.parseToJsonElement(it).jsonObject }
-            }.getOrNull(),
+            // Malformed or non-object bodies (e.g. HTML gateway errors) are kept as a raw payload for diagnostics.
+            contextJson = payload?.bodyResponse?.let { body ->
+                runCatching {
+                    json.parseToJsonElement(body).jsonObject
+                }.getOrElse {
+                    buildJsonObject { put("bodyResponse", body) }
+                }
+            },
             exception = payload?.exception
         )
     }

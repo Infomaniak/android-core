@@ -19,8 +19,10 @@ package com.infomaniak.core.auth.api
 
 import com.infomaniak.core.login.ApiToken
 import com.infomaniak.core.network.api.ApiController
+import com.infomaniak.core.network.api.InternalTranslatedErrorCode
 import com.infomaniak.core.network.models.ApiResponse
 import io.kotest.matchers.shouldBe
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -43,13 +45,47 @@ class ApiControllerSerializationTest {
     }
 
     @Test
-    fun apiResponse_usesKotlinxSerializationRegardlessOfLegacyFlag() {
+    fun requestBody_omitsNullProperties() {
+        val buffer = Buffer()
+
+        ApiController.generateRequestBody(PatchBody(keep = "kept")).writeTo(buffer)
+
+        val requestJson = Json.parseToJsonElement(buffer.readUtf8()).jsonObject
+        requestJson["keep"] shouldBe JsonPrimitive("kept")
+        requestJson.containsKey("cleared") shouldBe false
+    }
+
+    @Test
+    fun apiError_parsesObjectBodyIntoContext() {
+        val error = ApiController.createDetailedApiError(
+            InternalTranslatedErrorCode.UnknownError,
+            ApiController.InternalErrorPayload(bodyResponse = """{"message":"boom"}"""),
+        )
+
+        error.contextJson?.get("message") shouldBe JsonPrimitive("boom")
+    }
+
+    @Test
+    fun apiError_keepsRawBodyWhenResponseIsNotAJsonObject() {
+        val rawBody = "<html>Gateway error</html>"
+        val error = ApiController.createDetailedApiError(
+            InternalTranslatedErrorCode.UnknownError,
+            ApiController.InternalErrorPayload(bodyResponse = rawBody),
+        )
+
+        error.contextJson?.get("bodyResponse") shouldBe JsonPrimitive(rawBody)
+    }
+
+    @Test
+    fun apiResponse_decodesWithKotlinxSerialization() {
         val response = ApiController.createApiResponse<ApiResponse<ApiToken>>(
-            useKotlinxSerialization = false,
             bodyResponse = """{"result":"success","data":{"access_token":"access-token","token_type":"Bearer","user_id":42}}""",
             headers = Headers.headersOf()
         )
 
         response.data shouldBe ApiToken("access-token", tokenType = "Bearer", userId = 42)
     }
+
+    @Serializable
+    private data class PatchBody(val keep: String, val cleared: String? = null)
 }
