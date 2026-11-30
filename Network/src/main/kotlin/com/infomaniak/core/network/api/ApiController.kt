@@ -17,10 +17,6 @@
  */
 package com.infomaniak.core.network.api
 
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonParser
-import com.google.gson.reflect.TypeToken
 import com.infomaniak.core.network.isNetworkException
 import com.infomaniak.core.network.isSerializationException
 import com.infomaniak.core.network.models.ApiError
@@ -32,26 +28,30 @@ import com.infomaniak.core.network.models.exceptions.ServerErrorException
 import com.infomaniak.core.network.networking.DefaultHttpClientProvider
 import com.infomaniak.core.network.networking.HttpUtils
 import com.infomaniak.core.network.networking.ManualAuthorizationRequired
-import com.infomaniak.core.network.utils.CustomDateTypeAdapter
 import com.infomaniak.core.network.utils.ErrorCodeTranslated
 import com.infomaniak.core.network.utils.await
 import com.infomaniak.core.network.utils.bodyAsStringOrNull
 import io.sentry.Sentry
 import io.sentry.SentryLevel
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.serializerOrNull
+import kotlin.reflect.typeOf
 import okhttp3.Headers
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
-import java.lang.reflect.Type
 import java.net.UnknownHostException
-import java.util.Date
 
 object ApiController {
 
@@ -70,19 +70,12 @@ object ApiController {
         coerceInputValues = true
     }
 
-    var gson: Gson = GsonBuilder()
-        .registerTypeAdapter(Date::class.java, CustomDateTypeAdapter())
-        .create()
-
-    fun init(typeAdapterList: ArrayList<Pair<Type, Any>>) {
-        val gsonBuilder = gson.newBuilder()
-
-        for (typeAdapter in typeAdapterList) {
-            gsonBuilder.registerTypeAdapter(typeAdapter.first, typeAdapter.second)
-        }
-
-        gson = gsonBuilder.create()
-    }
+    /**
+     * Encoding-only config, left separate from [json] so response decoding behavior stays unchanged:
+     * matches Gson's previous behavior of omitting null properties from request bodies.
+     */
+    @PublishedApi
+    internal val requestBodyJson = Json(from = json) { explicitNulls = false }
 
     /**
      * Executes an API request to the given URL with the specified parameters.
@@ -91,13 +84,27 @@ object ApiController {
     suspend inline fun <reified T> callApi(
         url: String,
         method: ApiMethod,
-        body: Any? = null,
         okHttpClient: OkHttpClient,
-        useKotlinxSerialization: Boolean = false,
+        noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)? = null,
+    ): T {
+        return executeRequest(
+            url,
+            method,
+            generateRequestBody(JsonNull),
+            okHttpClient,
+            buildErrorResult,
+        )
+    }
+
+    suspend inline fun <reified T, reified B> callApi(
+        url: String,
+        method: ApiMethod,
+        body: B?,
+        okHttpClient: OkHttpClient,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)? = null,
     ): T {
         val requestBody: RequestBody = generateRequestBody(body)
-        return executeRequest(url, method, requestBody, okHttpClient, useKotlinxSerialization, buildErrorResult)
+        return executeRequest(url, method, requestBody, okHttpClient, buildErrorResult)
     }
 
     @Deprecated(
@@ -107,23 +114,71 @@ object ApiController {
     inline fun <reified T> callApiBlocking(
         url: String,
         method: ApiMethod,
-        body: Any? = null,
         okHttpClient: OkHttpClient = DefaultHttpClientProvider.okHttpClient,
-        useKotlinxSerialization: Boolean = false,
+        noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)? = null,
+    ): T {
+        return executeRequestBlocking(
+            url,
+            method,
+            generateRequestBody(JsonNull),
+            okHttpClient,
+            buildErrorResult,
+        )
+    }
+
+    @Deprecated(
+        message = "This method is blocking. As much as possible, use the suspended version: `callApi()`.",
+        replaceWith = ReplaceWith("callApi")
+    )
+    inline fun <reified T, reified B> callApiBlocking(
+        url: String,
+        method: ApiMethod,
+        body: B?,
+        okHttpClient: OkHttpClient = DefaultHttpClientProvider.okHttpClient,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)? = null,
     ): T {
         val requestBody: RequestBody = generateRequestBody(body)
-        return executeRequestBlocking(url, method, requestBody, okHttpClient, useKotlinxSerialization, buildErrorResult)
+        return executeRequestBlocking(url, method, requestBody, okHttpClient, buildErrorResult)
     }
 
-    fun generateRequestBody(body: Any?): RequestBody {
+    inline fun <reified T> generateRequestBody(body: T?): RequestBody {
         val jsonMediaType = "application/json; charset=utf-8".toMediaTypeOrNull()
         val toJson = when (body) {
-            is JsonElement, is com.google.gson.JsonElement -> body.toString()
+            is JsonElement -> body.toString()
             is String -> body
-            else -> gson.toJson(body)
+            null -> "null"
+            // Dynamic bodies whose static type has no serializer (e.g. heterogeneous maps previously serialized
+            // by Gson) fall back to a Gson-compatible conversion, while typed bodies keep their real serializer.
+            else -> {
+                val serializer = serializerOrNull(typeOf<T>())
+                if (serializer != null) requestBodyJson.encodeToString(serializer, body)
+                else body.toRequestBodyJsonElement().toString()
+            }
         }
         return toJson.toRequestBody(jsonMediaType)
+    }
+
+    /**
+     * Converts dynamic request bodies, which Gson used to serialize by reflection, into [JsonElement]s.
+     * Follows Gson's defaults: null map values are omitted, and null collection elements are kept as nulls.
+     */
+    @PublishedApi
+    internal fun Any?.toRequestBodyJsonElement(): JsonElement = when (this) {
+        null -> JsonNull
+        is JsonElement -> this
+        is String -> JsonPrimitive(this)
+        is Boolean -> JsonPrimitive(this)
+        is Char -> JsonPrimitive(toString())
+        is Number -> JsonPrimitive(this)
+        is Map<*, *> -> buildJsonObject {
+            forEach { (key, value) -> if (value != null) put(key.toString(), value.toRequestBodyJsonElement()) }
+        }
+        is Iterable<*> -> buildJsonArray { forEach { add(it.toRequestBodyJsonElement()) } }
+        is Array<*> -> buildJsonArray { forEach { add(it.toRequestBodyJsonElement()) } }
+        else -> throw IllegalArgumentException(
+            "Unsupported request body of type ${this.javaClass.name}: " +
+                "use an @Serializable model, a String, a JsonElement, or collections of those."
+        )
     }
 
     class RefreshTokenException : Exception()
@@ -137,7 +192,6 @@ object ApiController {
         method: ApiMethod,
         requestBody: RequestBody,
         okHttpClient: OkHttpClient,
-        useKotlinxSerialization: Boolean,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)?,
     ): T {
         var bodyResponse = ""
@@ -155,12 +209,12 @@ object ApiController {
                         }
                         createErrorResponse(
                             InternalTranslatedErrorCode.UnknownError,
-                            InternalErrorPayload(ServerErrorException(bodyResponse), useKotlinxSerialization, bodyResponse),
+                            InternalErrorPayload(ServerErrorException(bodyResponse), bodyResponse),
                             buildErrorResult = buildErrorResult,
                         )
                     }
                     bodyResponse.isBlank() -> createInternetErrorResponse(buildErrorResult = buildErrorResult)
-                    else -> createApiResponse<T>(useKotlinxSerialization, bodyResponse, headers = response.headers)
+                    else -> createApiResponse<T>(bodyResponse, headers = response.headers)
                 }
             }
         } catch (exception: CancellationException) {
@@ -183,7 +237,7 @@ object ApiController {
 
                 createErrorResponse(
                     internalErrorCode = InternalTranslatedErrorCode.UnknownError,
-                    payload = InternalErrorPayload(exception, useKotlinxSerialization, bodyResponse),
+                    payload = InternalErrorPayload(exception, bodyResponse),
                     buildErrorResult = buildErrorResult,
                 )
             }
@@ -203,7 +257,6 @@ object ApiController {
         method: ApiMethod,
         requestBody: RequestBody,
         okHttpClient: OkHttpClient,
-        useKotlinxSerialization: Boolean,
         noinline buildErrorResult: ((apiError: ApiError?, translatedErrorRes: Int) -> T)?,
     ): T {
         var bodyResponse = ""
@@ -221,12 +274,12 @@ object ApiController {
                         }
                         createErrorResponse(
                             InternalTranslatedErrorCode.UnknownError,
-                            InternalErrorPayload(ServerErrorException(bodyResponse), useKotlinxSerialization, bodyResponse),
+                            InternalErrorPayload(ServerErrorException(bodyResponse), bodyResponse),
                             buildErrorResult = buildErrorResult,
                         )
                     }
                     bodyResponse.isBlank() -> createInternetErrorResponse(buildErrorResult = buildErrorResult)
-                    else -> createApiResponse<T>(useKotlinxSerialization, bodyResponse, response.headers)
+                    else -> createApiResponse<T>(bodyResponse, response.headers)
                 }
             }
         } catch (exception: CancellationException) {
@@ -249,7 +302,7 @@ object ApiController {
 
                 createErrorResponse(
                     InternalTranslatedErrorCode.UnknownError,
-                    InternalErrorPayload(exception, useKotlinxSerialization, bodyResponse),
+                    InternalErrorPayload(exception, bodyResponse),
                     buildErrorResult = buildErrorResult,
                 )
             }
@@ -275,11 +328,8 @@ object ApiController {
         }
         .build()
 
-    inline fun <reified T> createApiResponse(useKotlinxSerialization: Boolean, bodyResponse: String, headers: Headers): T {
-        val apiResponse = when {
-            useKotlinxSerialization -> json.decodeFromString<T>(bodyResponse)
-            else -> gson.fromJson(bodyResponse, object : TypeToken<T>() {}.type)
-        }
+    inline fun <reified T> createApiResponse(bodyResponse: String, headers: Headers): T {
+        val apiResponse = json.decodeFromString<T>(bodyResponse)
 
         if (apiResponse is ApiResponse<*> && apiResponse.result == ApiResponseStatus.ERROR) {
             @Suppress("DEPRECATION")
@@ -288,10 +338,6 @@ object ApiController {
         if (apiResponse is ApiResponse<*>) apiResponse.headers = ResponseHeaders(headers)
 
         return apiResponse
-    }
-
-    private fun String.bodyResponseToJson(): JsonObject {
-        return JsonObject(mapOf("bodyResponse" to JsonPrimitive(this)))
     }
 
     inline fun <reified T> createInternetErrorResponse(
@@ -321,22 +367,21 @@ object ApiController {
 
     data class InternalErrorPayload(
         val exception: Exception? = null,
-        val useKotlinxSerialization: Boolean? = null,
         val bodyResponse: String? = null,
     )
 
     fun ErrorCodeTranslated.toApiError(): ApiError = createDetailedApiError(this, null)
 
     fun createDetailedApiError(errorCode: ErrorCodeTranslated, payload: InternalErrorPayload? = null): ApiError {
-        val useKotlinxSerialization = payload?.useKotlinxSerialization
         return ApiError(
             code = errorCode.code,
-            contextJson = if (useKotlinxSerialization == true) payload.bodyResponse?.bodyResponseToJson() else null,
-            contextGson = when {
-                useKotlinxSerialization == true -> null
-                else -> errorCode.runCatching {
-                    payload?.let { JsonParser.parseString(it.bodyResponse).asJsonObject }
-                }.getOrDefault(null)
+            // Malformed or non-object bodies (e.g. HTML gateway errors) are kept as a raw payload for diagnostics.
+            contextJson = payload?.bodyResponse?.let { body ->
+                runCatching {
+                    json.parseToJsonElement(body).jsonObject
+                }.getOrElse {
+                    buildJsonObject { put("bodyResponse", body) }
+                }
             },
             exception = payload?.exception
         )

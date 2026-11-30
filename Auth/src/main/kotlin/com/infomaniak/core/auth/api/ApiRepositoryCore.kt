@@ -41,7 +41,6 @@ abstract class ApiRepositoryCore {
             return ApiController.callApi(
                 url = url,
                 method = ApiController.ApiMethod.GET,
-                useKotlinxSerialization = true,
                 okHttpClient = okHttpClient,
             )
         }

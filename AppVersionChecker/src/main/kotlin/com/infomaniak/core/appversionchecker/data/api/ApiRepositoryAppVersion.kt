@@ -52,7 +52,6 @@ object ApiRepositoryAppVersion {
             url = ApiRoutesAppVersion.appVersion(appName, store, projectionFields, channelFilter),
             method = ApiMethod.GET,
             okHttpClient = okHttpClient,
-            useKotlinxSerialization = true
         )
     }
 }
