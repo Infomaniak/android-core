@@ -21,6 +21,7 @@ import org.gradle.api.JavaVersion
 
 fun CommonExtension.applyCommonConfiguration() {
     compileSdk = 37
+    compileSdkMinor = 1
     defaultConfig.apply {
         minSdk = 27
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
