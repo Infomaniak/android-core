@@ -8,16 +8,23 @@ plugins {
 
 rootProject.ext {
     legacyCompileSdk = 37
+    // CoreIk dependencies (Network, Sentry…) are compiled against SDK 37.1, so Legacy must match.
+    legacyCompileSdkMinor = 1
     legacyMinSdk = 27
 }
 
 def legacyCompileSdk = rootProject.ext["legacyCompileSdk"]
+def legacyCompileSdkMinor = rootProject.ext["legacyCompileSdkMinor"]
 def legacyMinSdk = rootProject.ext["legacyMinSdk"]
 def javaVersion = rootProject.ext["javaVersion"]
 
 android {
     namespace 'com.infomaniak.core.legacy'
     compileSdk legacyCompileSdk
+    // `compileSdkMinor` only exists since AGP 9: guard it so AGP 8.x consumers can still build Legacy.
+    if (delegate.metaClass.hasProperty(delegate, 'compileSdkMinor')) {
+        compileSdkMinor = legacyCompileSdkMinor
+    }
 
     defaultConfig {
         minSdk legacyMinSdk
