@@ -35,6 +35,8 @@ import com.infomaniak.core.common.extensions.hasPermission
 import com.infomaniak.core.common.extensions.hasPermissions
 import splitties.init.appCtx
 
+const val PENDING_INTENT_FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+
 fun buildNotificationChannel(
     channelId: String,
     name: String,
@@ -66,6 +68,20 @@ fun Context.deleteNotificationChannels(channelList: List<String>) {
 
 fun Context.buildNotification(
     channelId: String,
+    icon: Int,
+    title: String,
+    description: String? = null,
+): NotificationCompat.Builder =
+    NotificationCompat.Builder(this, channelId).apply {
+        setTicker(title)
+        setAutoCancel(true)
+        setContentTitle(title)
+        description?.let { setStyle(NotificationCompat.BigTextStyle().bigText(it)) }
+        setSmallIcon(icon)
+    }
+
+fun Context.buildNotification(
+    channelId: String,
     requestCode: Int,
     intent: Intent,
     icon: Int,
@@ -74,16 +90,10 @@ fun Context.buildNotification(
     description: String? = null,
     onlyAlertOnce: Boolean = false,
 ): NotificationCompat.Builder {
-    val pendingIntentFlags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-    return NotificationCompat.Builder(this, channelId).apply {
-        setTicker(title)
-        setContentTitle(title)
-        description?.let { setStyle(NotificationCompat.BigTextStyle().bigText(it)) }
-        setSmallIcon(icon)
+    return buildNotification(channelId, icon, title, description).apply {
         setColor(iconColor)
-        setAutoCancel(true)
         setOnlyAlertOnce(onlyAlertOnce)
-        setContentIntent(PendingIntent.getActivity(this@buildNotification, requestCode, intent, pendingIntentFlags))
+        setContentIntent(PendingIntent.getActivity(this@buildNotification, requestCode, intent, PENDING_INTENT_FLAGS))
         setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
     }
 }

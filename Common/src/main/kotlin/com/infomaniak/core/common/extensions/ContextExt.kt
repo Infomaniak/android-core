@@ -46,8 +46,20 @@ fun Context.hasPermission(permission: String): Boolean {
     return ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 }
 
-fun Context.openUrl(url: String) {
-    safeStartActivity(Intent(Intent.ACTION_VIEW, url.toUri()), R.string.browserNotFound)
+fun Context.openUrl(url: String) = openUrl(url, openInNewTask = false)
+
+/**
+ * Set [openInNewTask] to launch from a non-Activity context, or to retain Legacy's task behavior.
+ */
+fun Context.openUrl(
+    url: String,
+    openInNewTask: Boolean,
+) {
+    val intent =
+        Intent(Intent.ACTION_VIEW, url.toUri()).apply {
+            if (openInNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    safeStartActivity(intent, R.string.browserNotFound)
 }
 
 fun Context.openUrlInCustomTab(url: String) {

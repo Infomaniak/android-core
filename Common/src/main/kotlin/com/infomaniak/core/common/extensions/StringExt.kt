@@ -17,4 +17,11 @@
  */
 package com.infomaniak.core.common.extensions
 
+import java.text.Normalizer
+import java.util.regex.Pattern
+
+private val ACCENTS_PATTERN = Pattern.compile("\\p{InCombiningDiacriticalMarks}+")
+
 fun String.capitalizeFirstChar(): String = replaceFirstChar { char -> char.titlecase() }
+
+fun String.removeAccents(): String = ACCENTS_PATTERN.matcher(Normalizer.normalize(this, Normalizer.Form.NFD)).replaceAll("")

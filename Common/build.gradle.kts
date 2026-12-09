@@ -30,6 +30,7 @@ dependencies {
     api(core.splitties.systemservices)
     api(core.splitties.coroutines)
     api(core.androidx.lifecycle.service)
+    api(core.androidx.lifecycle.livedata.ktx)
     api(core.splitties.intents)
     implementation(core.androidx.browser)
     implementation(core.androidx.collection)

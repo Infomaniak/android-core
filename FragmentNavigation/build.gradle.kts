@@ -27,4 +27,7 @@ android {
 dependencies {
     implementation(core.androidx.core.ktx)
     implementation(core.navigation.fragment.ktx)
+
+    testImplementation(core.junit)
+    testImplementation(core.robolectric)
 }

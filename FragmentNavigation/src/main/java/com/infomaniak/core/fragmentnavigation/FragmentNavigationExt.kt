@@ -64,6 +64,28 @@ fun Fragment.safelyNavigate(
     if (isAtInitialDestination(substituteClassName)) findNavController().navigate(resId, args, navOptions, navigatorExtras)
 }
 
+/**
+ * Migration bridge for Legacy safeNavigate(resId, currentClassName = ...).
+ *
+ * A non-null [currentClassName] replaces the observed destination, not the expected fragment class.
+ * This deliberately allows navigation after a dialog has been dismissed when its class name is supplied.
+ * A mismatching class name still blocks navigation. Null retains the normal destination check.
+ */
+@Deprecated(
+    "Compatibility only: a non-null currentClassName bypasses the destination check. " +
+        "Use safelyNavigate from the actual current destination instead.",
+)
+fun Fragment.navigateWithLegacyCurrentClassName(
+    @IdRes resId: Int,
+    args: Bundle? = null,
+    navOptions: NavOptions? = null,
+    navigatorExtras: Navigator.Extras? = null,
+    currentClassName: String? = null,
+) {
+    val canNavigate = if (currentClassName == null) isAtInitialDestination() else currentClassName == javaClass.name
+    if (canNavigate) findNavController().navigate(resId, args, navOptions, navigatorExtras)
+}
+
 fun Activity.safelyNavigate(
     navController: NavController,
     @IdRes resId: Int,

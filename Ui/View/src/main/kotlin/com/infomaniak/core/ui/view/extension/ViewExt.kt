@@ -17,8 +17,31 @@
  */
 package com.infomaniak.core.ui.view.extension
 
+import android.app.Activity
+import android.app.Dialog
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager.LayoutParams
+import android.view.inputmethod.InputMethodManager
+
+fun View.hideKeyboard() {
+    (context.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(windowToken, 0)
+}
+
+fun View.showKeyboard() {
+    if (requestFocus()) {
+        (context.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager).showSoftInput(
+            this,
+            InputMethodManager.SHOW_IMPLICIT,
+        )
+    }
+}
+
+fun Dialog.showKeyboard() {
+    window?.apply {
+        if (decorView.requestFocus()) setSoftInputMode(LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+    }
+}
 
 fun View.setMargins(left: Int? = null, top: Int? = null, right: Int? = null, bottom: Int? = null) {
     (layoutParams as? ViewGroup.MarginLayoutParams)?.apply {
