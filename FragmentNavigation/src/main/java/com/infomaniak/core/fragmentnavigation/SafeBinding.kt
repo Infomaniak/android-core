@@ -18,8 +18,6 @@
 package com.infomaniak.core.fragmentnavigation
 
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
@@ -28,20 +26,15 @@ import kotlin.reflect.KProperty
  * Assign it in onCreateView/onViewCreated before reading it; reads after onDestroyView fail.
  */
 fun <T> Fragment.safeBinding(): ReadWriteProperty<Fragment, T> =
-    object : ReadWriteProperty<Fragment, T>, DefaultLifecycleObserver {
+    object : ReadWriteProperty<Fragment, T> {
         private var binding: T? = null
-        private var viewLifecycleOwner: LifecycleOwner? = null
 
         init {
-            viewLifecycleOwnerLiveData.observe(this@safeBinding) { lifecycleOwner ->
-                viewLifecycleOwner?.lifecycle?.removeObserver(this)
-                viewLifecycleOwner = lifecycleOwner
-                lifecycleOwner?.lifecycle?.addObserver(this)
+            // observeForever also catches views destroyed before the Fragment reaches STARTED.
+            // Both the LiveData and this delegate belong to the Fragment, so this cannot leak it.
+            viewLifecycleOwnerLiveData.observeForever { lifecycleOwner ->
+                if (lifecycleOwner == null) binding = null
             }
-        }
-
-        override fun onDestroy(owner: LifecycleOwner) {
-            binding = null
         }
 
         override fun getValue(

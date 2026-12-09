@@ -106,6 +106,20 @@ class LegacyMigrationTest {
         }
     }
 
+    @Test
+    fun `binding is cleared when the view is destroyed before the fragment is started`() {
+        Robolectric.buildActivity(FragmentActivity::class.java).setup().use { controller ->
+            controller.pause().stop()
+            val manager = controller.get().supportFragmentManager
+            val fragment = TestFragment()
+            manager.beginTransaction().add(android.R.id.content, fragment).commitNowAllowingStateLoss()
+            assertEquals("binding 1", fragment.binding)
+
+            manager.beginTransaction().remove(fragment).commitNowAllowingStateLoss()
+            assertThrows(NullPointerException::class.java) { fragment.binding }
+        }
+    }
+
     private fun withFragment(
         sourceClassName: String = "another.Fragment",
         block: (TestFragment, NavController) -> Unit,
