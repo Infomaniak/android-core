@@ -19,6 +19,7 @@ package com.infomaniak.core.common
 
 import android.util.Log
 import androidx.annotation.MainThread
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
@@ -33,6 +34,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class SingleLiveEvent<T> : MutableLiveData<T> {
     private val pending = AtomicBoolean(false)
+    private val observers = mutableMapOf<Observer<in T>, Observer<T>>()
 
     constructor() : super()
     constructor(value: T) : super(value)
@@ -42,8 +44,28 @@ class SingleLiveEvent<T> : MutableLiveData<T> {
         owner: LifecycleOwner,
         observer: Observer<in T>,
     ) {
+        if (owner.lifecycle.currentState == Lifecycle.State.DESTROYED) return
         if (hasActiveObservers()) Log.w(TAG, "Multiple observers registered but only one will be notified of changes.")
-        super.observe(owner) { value -> if (pending.compareAndSet(true, false)) observer.onChanged(value) }
+        val wrapper =
+            observers.getOrPut(observer) {
+                Observer { value -> if (pending.compareAndSet(true, false)) observer.onChanged(value) }
+            }
+        super.observe(owner, wrapper)
+    }
+
+    @MainThread
+    override fun removeObserver(observer: Observer<in T>) {
+        val wrapper = observers.remove(observer)
+        if (wrapper != null) {
+            super.removeObserver(wrapper)
+        } else {
+            // LiveData removes the wrapper itself when its lifecycle owner is destroyed.
+            observers.entries
+                .firstOrNull { it.value === observer }
+                ?.key
+                ?.let { observers.remove(it) }
+            super.removeObserver(observer)
+        }
     }
 
     @MainThread

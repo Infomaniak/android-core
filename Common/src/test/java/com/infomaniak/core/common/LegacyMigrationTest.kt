@@ -24,6 +24,7 @@ import android.content.Intent
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.Observer
 import com.infomaniak.core.common.extensions.openUrl
 import com.infomaniak.core.common.extensions.removeAccents
 import org.junit.Assert.assertEquals
@@ -116,6 +117,48 @@ class LegacyMigrationTest {
         assertFalse(delivered)
         event.value = "explicit"
         assertTrue(delivered)
+    }
+
+    @Test
+    fun `removing an observer stops it from consuming events`() {
+        val event = SingleLiveEvent<String>()
+        val owner = TestOwner().apply { registry.currentState = Lifecycle.State.STARTED }
+        val removed = mutableListOf<String>()
+        val remaining = mutableListOf<String>()
+        val observer = Observer<String> { removed += it }
+        event.observe(owner, observer)
+        event.observe(owner) { remaining += it }
+
+        event.removeObserver(observer)
+        event.value = "remaining"
+
+        assertTrue(removed.isEmpty())
+        assertEquals(listOf("remaining"), remaining)
+    }
+
+    @Test
+    fun `lifecycle cleanup and removeObservers allow the same observer to be registered again`() {
+        val event = SingleLiveEvent<String>()
+        val owner = TestOwner().apply { registry.currentState = Lifecycle.State.STARTED }
+        val received = mutableListOf<String>()
+        val observer = Observer<String> { received += it }
+        event.observe(owner, observer)
+        event.observe(owner, observer)
+        event.value = "first"
+
+        owner.registry.currentState = Lifecycle.State.DESTROYED
+        assertFalse(event.hasObservers())
+        val replacement = TestOwner().apply { registry.currentState = Lifecycle.State.STARTED }
+        event.observe(replacement, observer)
+        event.value = "second"
+        event.removeObservers(replacement)
+        assertFalse(event.hasObservers())
+        event.value = "pending"
+        event.observe(replacement, observer)
+
+        assertEquals(listOf("first", "second", "pending"), received)
+        event.removeObserver(observer)
+        assertFalse(event.hasObservers())
     }
 
     private class TestOwner : LifecycleOwner {
