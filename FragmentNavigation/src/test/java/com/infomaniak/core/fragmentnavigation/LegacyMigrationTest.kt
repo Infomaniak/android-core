@@ -92,17 +92,17 @@ class LegacyMigrationTest {
         Robolectric.buildActivity(FragmentActivity::class.java).setup().use { controller ->
             val manager = controller.get().supportFragmentManager
             val fragment = TestFragment()
-            assertThrows(NullPointerException::class.java) { fragment.binding }
+            assertThrows(IllegalStateException::class.java) { fragment.binding }
             manager.beginTransaction().add(android.R.id.content, fragment).commitNow()
             assertEquals("binding 1", fragment.binding)
 
             manager.beginTransaction().detach(fragment).commitNow()
-            assertThrows(NullPointerException::class.java) { fragment.binding }
+            assertThrows(IllegalStateException::class.java) { fragment.binding }
             manager.beginTransaction().attach(fragment).commitNow()
             assertEquals("binding 2", fragment.binding)
 
             manager.beginTransaction().detach(fragment).commitNow()
-            assertThrows(NullPointerException::class.java) { fragment.binding }
+            assertThrows(IllegalStateException::class.java) { fragment.binding }
         }
     }
 
@@ -116,7 +116,32 @@ class LegacyMigrationTest {
             assertEquals("binding 1", fragment.binding)
 
             manager.beginTransaction().remove(fragment).commitNowAllowingStateLoss()
-            assertThrows(NullPointerException::class.java) { fragment.binding }
+            assertThrows(IllegalStateException::class.java) { fragment.binding }
+        }
+    }
+
+    @Test
+    fun `late assignments after view destruction do not retain the destroyed view`() {
+        Robolectric.buildActivity(FragmentActivity::class.java).setup().use { controller ->
+            val manager = controller.get().supportFragmentManager
+            val fragment = TestFragment()
+            fragment.binding = "before view"
+            assertThrows(IllegalStateException::class.java) { fragment.binding }
+
+            manager.beginTransaction().add(android.R.id.content, fragment).commitNow()
+            assertEquals("binding 1", fragment.binding)
+            fragment.binding = "binding 1 updated"
+            assertEquals("binding 1 updated", fragment.binding)
+
+            fragment.assignDuringDestroyView = true
+            manager.beginTransaction().detach(fragment).commitNow()
+            assertThrows(IllegalStateException::class.java) { fragment.binding }
+            fragment.binding = "late callback"
+            assertThrows(IllegalStateException::class.java) { fragment.binding }
+
+            fragment.assignDuringDestroyView = false
+            manager.beginTransaction().attach(fragment).commitNow()
+            assertEquals("binding 2", fragment.binding)
         }
     }
 
@@ -158,6 +183,7 @@ class LegacyMigrationTest {
 
     class TestFragment : Fragment() {
         var binding: String by safeBinding()
+        var assignDuringDestroyView = false
         private var viewCount = 0
 
         override fun onCreateView(
@@ -167,6 +193,11 @@ class LegacyMigrationTest {
         ): View {
             binding = "binding ${++viewCount}"
             return View(requireContext())
+        }
+
+        override fun onDestroyView() {
+            super.onDestroyView()
+            if (assignDuringDestroyView) binding = "assigned in onDestroyView"
         }
     }
 

@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.infomaniak.core.common
+package com.infomaniak.core.livedata
 
 import android.util.Log
 import androidx.annotation.MainThread
@@ -30,8 +30,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * lifecycle-bound observer, and consumed events are not replayed after recreation.
  *
  * The value constructor does not emit an event. Inherited observeForever is not event-filtered.
- * Prefer Flow for new event APIs.
  */
+@Deprecated("Legacy migration only. Use a Flow-based event stream (e.g. Channel/SharedFlow) in new code.")
 class SingleLiveEvent<T> : MutableLiveData<T> {
     private val pending = AtomicBoolean(false)
     private val observers = mutableMapOf<Observer<in T>, Observer<T>>()

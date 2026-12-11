@@ -68,6 +68,7 @@ include(
     ":Ktor",
     ":KSuite:KSuitePro",
     ":KSuite:MyKSuite",
+    ":LiveData",
     ":Login",
     ":Matomo",
     ":Network",

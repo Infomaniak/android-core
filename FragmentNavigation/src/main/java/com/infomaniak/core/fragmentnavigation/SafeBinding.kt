@@ -18,12 +18,16 @@
 package com.infomaniak.core.fragmentnavigation
 
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
 /**
  * A writable binding cleared when the Fragment's view is destroyed.
- * Assign it in onCreateView/onViewCreated before reading it; reads after onDestroyView fail.
+ * Assign it in onCreateView/onViewCreated before reading it; reads before assignment or after onDestroyView fail.
+ *
+ * Assignments made while no view is being created or alive (e.g. from a late asynchronous callback after
+ * onDestroyView) are ignored, so a destroyed view cannot be retained again.
  */
 fun <T> Fragment.safeBinding(): ReadWriteProperty<Fragment, T> =
     object : ReadWriteProperty<Fragment, T> {
@@ -40,13 +44,28 @@ fun <T> Fragment.safeBinding(): ReadWriteProperty<Fragment, T> =
         override fun getValue(
             thisRef: Fragment,
             property: KProperty<*>,
-        ): T = binding!!
+        ): T =
+            checkNotNull(binding) {
+                "Binding ${property.name} is not initialized or has been cleared."
+            }
 
         override fun setValue(
             thisRef: Fragment,
             property: KProperty<*>,
             value: T,
         ) {
-            binding = value
+            if (thisRef.hasCreatingOrAliveView()) binding = value
         }
     }
+
+private fun Fragment.hasCreatingOrAliveView(): Boolean {
+    // Published once onCreateView has returned a view; DESTROYED from onDestroyView onwards.
+    viewLifecycleOwnerLiveData.value?.let { return it.lifecycle.currentState != Lifecycle.State.DESTROYED }
+    // During onCreateView the owner exists but is not published yet; otherwise this throws.
+    return try {
+        viewLifecycleOwner
+        true
+    } catch (_: IllegalStateException) {
+        false
+    }
+}

@@ -126,10 +126,10 @@ Add the corresponding modern module dependency before changing imports. These he
 | `safeNavigate(resId, ..., currentClassName = ...)` | `com.infomaniak.core.fragmentnavigation.navigateWithLegacyCurrentClassName` is a deprecated compatibility bridge. Keep the arguments unchanged. Prefer `safelyNavigate` from the actual current destination when possible. |
 | `NotificationUtilsCore.buildNotification(channelId, icon, title, description)` | `com.infomaniak.core.notifications.buildNotification`, returning a customizable `NotificationCompat.Builder` without requiring an intent or icon color. |
 | `NotificationUtilsCore.PENDING_INTENT_FLAGS` | `com.infomaniak.core.notifications.PENDING_INTENT_FLAGS` (immutable + update-current). Remove `NotificationUtilsCore` inheritance after migrating all its members. |
-| `Fragment.safeBinding()` | `com.infomaniak.core.fragmentnavigation.safeBinding`; writable delegate, cleared at view destruction, fails on reads before assignment or after destruction. |
+| `Fragment.safeBinding()` | `com.infomaniak.core.fragmentnavigation.safeBinding`; writable delegate, cleared at view destruction, fails on reads before assignment or after destruction. Assignments made while no view is being created or alive (e.g. late async callbacks) are ignored. |
 | `View.showKeyboard()`, `View.hideKeyboard()`, `Dialog.showKeyboard()` | `com.infomaniak.core.ui.view.extension.showKeyboard` / `hideKeyboard` in `Ui:View`. |
 | `String.removeAccents()` | `com.infomaniak.core.common.extensions.removeAccents`; preserves Legacy's NFD + combining-diacritical-mark removal (not general transliteration). |
-| `SingleLiveEvent<T>` | `com.infomaniak.core.common.SingleLiveEvent`; preserves constructors, `call()`, single-consumer lifecycle observation, and non-replay of consumed events. Prefer Flow for new code. |
+| `SingleLiveEvent<T>` | `com.infomaniak.core.livedata.SingleLiveEvent` in the dedicated `LiveData` module (`com.infomaniak.core:LiveData`), so Common stays free of LiveData. Deprecated, migration only: preserves constructors, `call()`, single-consumer lifecycle observation, and non-replay of consumed events. Use Flow for new code. |
 
 `currentClassName` in Legacy replaces the **observed** destination: if non-null, it is compared only
 to the receiver fragment's class name. In contrast, `safelyNavigate(substituteClassName = ...)`
