@@ -11,7 +11,7 @@ dependencies are excluded). This list may not be exhaustive.
 | [AndroidX Core KTX](https://developer.android.com/jetpack/androidx/releases/core)                            | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Core Splashscreen](https://developer.android.com/jetpack/androidx/releases/core)                   | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX DataStore Preferences](https://developer.android.com/jetpack/androidx/releases/datastore)          | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
-| [AndroidX Lifecycle](https://developer.android.com/jetpack/androidx/releases/lifecycle)                      | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
+| [AndroidX Lifecycle (including LiveData KTX)](https://developer.android.com/jetpack/androidx/releases/lifecycle) | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Navigation](https://developer.android.com/jetpack/androidx/releases/navigation)                    | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX RecyclerView](https://developer.android.com/jetpack/androidx/releases/recyclerview)                | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |
 | [AndroidX Room](https://developer.android.com/jetpack/androidx/releases/room)                                | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0)    |

@@ -26,5 +26,8 @@ android {
 
 dependencies {
     implementation(project(":Common"))
-    implementation(core.androidx.core.ktx)
+    api(core.androidx.core.ktx)
+
+    testImplementation(core.junit)
+    testImplementation(core.robolectric)
 }

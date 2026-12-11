@@ -30,4 +30,7 @@ dependencies {
 
     implementation(core.material)
     implementation(core.progress.button)
+
+    testImplementation(core.junit)
+    testImplementation(core.robolectric)
 }

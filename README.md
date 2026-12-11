@@ -116,6 +116,32 @@ val request = Request.Builder()
     .build()
 ```
 
+## Migrating remaining Legacy utilities
+
+Add the corresponding modern module dependency before changing imports. These helpers do not depend on Legacy.
+
+| Legacy API | Modern import / migration |
+|---|---|
+| `UtilsUi.openUrl(url)` | Import `com.infomaniak.core.common.extensions.openUrl` and call `context.openUrl(url, openInNewTask = true)` to retain Legacy's `FLAG_ACTIVITY_NEW_TASK`, including from application/service contexts. The modern default remains `false`. |
+| `safeNavigate(resId, ..., currentClassName = ...)` | `com.infomaniak.core.fragmentnavigation.navigateWithLegacyCurrentClassName` is a deprecated compatibility bridge. Keep the arguments unchanged. Prefer `safelyNavigate` from the actual current destination when possible. |
+| `NotificationUtilsCore.buildNotification(channelId, icon, title, description)` | `com.infomaniak.core.notifications.buildNotification`, returning a customizable `NotificationCompat.Builder` without requiring an intent or icon color. |
+| `NotificationUtilsCore.PENDING_INTENT_FLAGS` | `com.infomaniak.core.notifications.PENDING_INTENT_FLAGS` (immutable + update-current). Remove `NotificationUtilsCore` inheritance after migrating all its members. |
+| `Fragment.safeBinding()` | `com.infomaniak.core.fragmentnavigation.safeBinding`; writable delegate, cleared at view destruction, fails on reads before assignment or after destruction. Assignments made while no view is being created or alive (e.g. late async callbacks) are ignored. |
+| `View.showKeyboard()`, `View.hideKeyboard()`, `Dialog.showKeyboard()` | `com.infomaniak.core.ui.view.extension.showKeyboard` / `hideKeyboard` in `Ui:View`. |
+| `String.removeAccents()` | `com.infomaniak.core.common.extensions.removeAccents`; preserves Legacy's NFD + combining-diacritical-mark removal (not general transliteration). |
+| `SingleLiveEvent<T>` | `com.infomaniak.core.livedata.SingleLiveEvent` in the dedicated `LiveData` module (`com.infomaniak.core:LiveData`), so Common stays free of LiveData. Deprecated, migration only: preserves constructors, `call()`, single-consumer lifecycle observation, and non-replay of consumed events. Use Flow for new code. |
+
+`currentClassName` in Legacy replaces the **observed** destination: if non-null, it is compared only
+to the receiver fragment's class name. In contrast, `safelyNavigate(substituteClassName = ...)`
+replaces the **expected** class and still checks the actual destination. Do not substitute these
+parameters mechanically. The deprecated bridge intentionally retains the former behavior without
+weakening either modern `safelyNavigate` overload. It does not catch invalid navigation actions.
+
+Confirmed migration consumers include kDrive's `Context.openSupport`, `FileListFragment`, `FileInfoActionsBottomSheetDialog`,
+`MainViewModel`, `FileController`, and `NotificationUtils`; and kMail's `NavigationExt`,
+`EncryptionUtils.onReadMoreClicked`, `InputAlertDialog`, and `NotificationUtils`. Apps must update their pinned Core revision separately.
+This does not remove all remaining Legacy dependencies or resources from either app.
+
 ## What does Core contain?
 
 * Modules with shared code (extensions, helpers, features, etc.)
