@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.infomaniak.core.legacy.confetti
+package com.infomaniak.core.ui.view.confetti
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -24,7 +24,7 @@ import android.view.View
 import android.view.View.OnAttachStateChangeListener
 import android.view.ViewGroup
 import android.view.animation.Interpolator
-import com.infomaniak.core.legacy.confetti.confetto.Confetto
+import com.infomaniak.core.ui.view.confetti.confetto.Confetto
 import java.util.LinkedList
 import java.util.Queue
 import java.util.Random

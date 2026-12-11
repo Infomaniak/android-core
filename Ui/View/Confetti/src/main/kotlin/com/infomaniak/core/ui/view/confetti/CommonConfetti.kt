@@ -15,14 +15,14 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.infomaniak.core.legacy.confetti
+package com.infomaniak.core.ui.view.confetti
 
 import android.content.res.Resources
 import android.graphics.Rect
 import android.view.ViewGroup
-import com.infomaniak.core.legacy.confetti.Utils.defaultAlphaInterpolator
-import com.infomaniak.core.legacy.confetti.Utils.generateConfettiBitmaps
-import com.infomaniak.core.legacy.confetti.confetto.BitmapConfetto
+import com.infomaniak.core.ui.view.confetti.Utils.defaultAlphaInterpolator
+import com.infomaniak.core.ui.view.confetti.Utils.generateConfettiBitmaps
+import com.infomaniak.core.ui.view.confetti.confetto.BitmapConfetto
 
 class CommonConfetti private constructor(container: ViewGroup) {
 

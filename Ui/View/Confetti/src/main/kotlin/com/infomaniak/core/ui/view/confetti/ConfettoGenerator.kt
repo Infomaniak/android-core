@@ -15,9 +15,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.infomaniak.core.legacy.confetti
+package com.infomaniak.core.ui.view.confetti
 
-import com.infomaniak.core.legacy.confetti.confetto.Confetto
+import com.infomaniak.core.ui.view.confetti.confetto.Confetto
 import java.util.Random
 
 fun interface ConfettoGenerator {

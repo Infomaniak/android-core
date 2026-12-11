@@ -170,6 +170,7 @@ infomaniak-core-ui-compose-materialthemefromxml = { module = "com.infomaniak.cor
 infomaniak-core-ui-compose-preview = { module = "com.infomaniak.core:Ui.Compose.Preview" }
 infomaniak-core-ui-compose-theme = { module = "com.infomaniak.core:Ui.Compose.Theme" }
 infomaniak-core-ui-view = { module = "com.infomaniak.core:Ui.View" }
+infomaniak-core-ui-view-confetti = { module = "com.infomaniak.core:Ui.View.Confetti" }
 infomaniak-core-ui-view-edgetoedge = { module = "com.infomaniak.core:Ui.View.EdgeToEdge" }
 infomaniak-core-ui-view-primarypalette = { module = "com.infomaniak.core:Ui.View.PrimaryPalette" }
 infomaniak-core-webview = { module = "com.infomaniak.core:WebView" }
