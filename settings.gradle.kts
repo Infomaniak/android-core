@@ -96,6 +96,7 @@ include(
     ":Ui:Compose:Preview",
     ":Ui:Compose:Theme",
     ":Ui:View",
+    ":Ui:View:Confetti",
     ":Ui:View:EdgeToEdge",
     ":Ui:View:PrimaryPalette",
     ":WebView",

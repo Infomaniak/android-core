@@ -142,6 +142,25 @@ Confirmed migration consumers include kDrive's `Context.openSupport`, `FileListF
 `EncryptionUtils.onReadMoreClicked`, `InputAlertDialog`, and `NotificationUtils`. Apps must update their pinned Core revision separately.
 This does not remove all remaining Legacy dependencies or resources from either app.
 
+### Confetti
+
+Confetti has moved from `Legacy/Confetti` to the standalone `Ui/View/Confetti` module.
+It uses the shared Android library configuration and does not depend on Legacy.
+Animation APIs and dimension resource names are unchanged, but the module path and package have changed.
+
+After updating the app's pinned Core revision:
+
+1. Replace `implementation(project(":Core:Legacy:Confetti"))` with
+   `implementation(core.infomaniak.core.ui.view.confetti)` (equivalently,
+   `implementation("com.infomaniak.core:Ui.View.Confetti")`).
+2. Remove `":Core:Legacy:Confetti"` from the host's `settings.gradle.kts` includes.
+   The composite plugin resolves the new module automatically; no replacement include is needed.
+3. Replace the `com.infomaniak.core.legacy.confetti` package prefix with
+   `com.infomaniak.core.ui.view.confetti` in imports, including `CommonConfetti`, `ConfettiSource`,
+   `R`, and any `confetto` classes.
+
+Keep `":Core:Legacy"` included if the app still uses other Legacy APIs.
+
 ## What does Core contain?
 
 * Modules with shared code (extensions, helpers, features, etc.)

@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-package com.infomaniak.core.legacy.confetti
+package com.infomaniak.core.ui.view.confetti
 
 import android.content.Context
 import android.graphics.Canvas
@@ -25,7 +25,7 @@ import android.view.View
 import android.view.View.OnLayoutChangeListener
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams
-import com.infomaniak.core.legacy.confetti.confetto.Confetto
+import com.infomaniak.core.ui.view.confetti.confetto.Confetto
 
 /**
  * A helper temporary view that helps render the confetti. This view will attach itself to the
