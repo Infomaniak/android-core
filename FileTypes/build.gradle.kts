@@ -39,6 +39,7 @@ dependencies {
     implementation(core.compose.ui.tooling.preview)
 
     testImplementation(core.junit)
+    testImplementation(core.robolectric)
     androidTestImplementation(core.androidx.junit)
     debugImplementation(core.compose.ui.tooling)
 }
