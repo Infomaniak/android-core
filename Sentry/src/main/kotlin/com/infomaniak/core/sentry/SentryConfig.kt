@@ -38,6 +38,11 @@ object SentryConfig {
     ) {
         check(this is Application || this is BackupAgent)
         SentryAndroid.init(this) { options: SentryAndroidOptions ->
+            // Sessions bypass beforeSend and this option is only read here: a change of consent applies on the next launch
+            options.isEnableAutoSessionTracking = isSentryTrackingEnabled()
+            options.sessionReplay.sessionSampleRate = 0.0
+            options.sessionReplay.onErrorSampleRate = 0.0
+            options.isSendClientReports = isSentryTrackingEnabled()
             // Register the callback as an option
             options.beforeSend = SentryOptions.BeforeSendCallback { event: SentryEvent, _: Any? ->
                 /**
