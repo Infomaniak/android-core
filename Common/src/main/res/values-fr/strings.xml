@@ -17,6 +17,7 @@
   -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity">
     <string name="anErrorHasOccurred">Une erreur est survenue</string>
+    <string name="appVersion">%1$s version %2$s</string>
     <string name="applicationSourceCode">Voir le code source</string>
     <string name="browserNotFound">Aucun navigateur trouvé</string>
     <string name="buttonCancel">Annuler</string>
