@@ -21,6 +21,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.os.CountDownTimer
+import android.os.Looper
 import com.infomaniak.core.common.extensions.openUrl
 import com.infomaniak.core.common.extensions.removeAccents
 import org.junit.Assert.assertEquals
@@ -31,6 +33,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implements
+import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
@@ -65,4 +69,48 @@ class LegacyMigrationTest {
         assertEquals("\u00f8 \u0142 \u4e2d\u6587", "\u00f8 \u0142 \u4e2d\u6587".removeAccents())
         assertEquals("", "".removeAccents())
     }
+
+    @Test
+    @Config(shadows = [RealCountDownTimer::class])
+    fun `refresh timer waits for start and finishes once after 600 ms by default`() {
+        val mainLooper = shadowOf(Looper.getMainLooper())
+        var finishes = 0
+        val timer = createRefreshTimer { finishes++ }
+
+        mainLooper.idleFor(Duration.ofMillis(600))
+        assertEquals(0, finishes)
+
+        timer.start()
+        mainLooper.idleFor(Duration.ofMillis(599))
+        assertEquals(0, finishes)
+        mainLooper.idleFor(Duration.ofMillis(1))
+        assertEquals(1, finishes)
+        mainLooper.idleFor(Duration.ofMillis(600))
+        assertEquals(1, finishes)
+    }
+
+    @Test
+    @Config(shadows = [RealCountDownTimer::class])
+    fun `refresh timer can be cancelled and restarted with a custom delay`() {
+        val mainLooper = shadowOf(Looper.getMainLooper())
+        var finishes = 0
+        val timer = createRefreshTimer(milliseconds = 25L) { finishes++ }
+
+        timer.start()
+        mainLooper.idleFor(Duration.ofMillis(24))
+        assertEquals(0, finishes)
+        timer.cancel()
+        mainLooper.idleFor(Duration.ofMillis(25))
+        assertEquals(0, finishes)
+
+        timer.start()
+        mainLooper.idleFor(Duration.ofMillis(24))
+        assertEquals(0, finishes)
+        mainLooper.idleFor(Duration.ofMillis(1))
+        assertEquals(1, finishes)
+    }
+
+    // The default Robolectric shadow tracks start/cancel without scheduling any callbacks.
+    @Implements(CountDownTimer::class)
+    class RealCountDownTimer
 }
