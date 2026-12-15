@@ -17,6 +17,7 @@
  */
 package com.infomaniak.core.common.extensions
 
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Build.VERSION.SDK_INT
@@ -24,6 +25,8 @@ import android.os.Parcelable
 import java.io.Serializable
 
 fun Intent.clearStack() = apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK }
+
+fun Intent.hasSupportedApplications(context: Context): Boolean = resolveActivity(context.packageManager) != null
 
 inline fun <reified T : Serializable> Intent.serializableExtra(key: String): T? = when {
     SDK_INT >= 33 -> getSerializableExtra(key, T::class.java)
