@@ -21,6 +21,12 @@ import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
 object Utils {
+    private val acceptedApiLanguages = setOf("fr", "de", "it", "en", "es")
+
+    /** Returns the first preferred language supported by the API, or English if none match. */
+    fun getDefaultAcceptedLanguage(): String =
+        getPreferredLocaleList().firstOrNull { it.language in acceptedApiLanguages }?.language ?: "en"
+
     fun getPreferredLocaleList(): List<Locale> {
         val adjustedLocaleListCompat = LocaleListCompat.getAdjustedDefault()
         val preferredLocaleList = mutableListOf<Locale>()

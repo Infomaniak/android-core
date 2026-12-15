@@ -39,4 +39,7 @@ dependencies {
     implementation(core.splitties.mainhandler)
     implementation(core.splitties.systemservices)
     implementation(core.splitties.toast)
+
+    testImplementation(core.junit)
+    testImplementation(core.robolectric)
 }

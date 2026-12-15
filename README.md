@@ -132,6 +132,10 @@ Add the corresponding modern module dependency before changing imports. These he
 | `View.showKeyboard()`, `View.hideKeyboard()`, `Dialog.showKeyboard()` | `com.infomaniak.core.ui.view.extension.showKeyboard` / `hideKeyboard` in `Ui:View`. |
 | `String.removeAccents()` | `com.infomaniak.core.common.extensions.removeAccents`; preserves Legacy's NFD + combining-diacritical-mark removal (not general transliteration). |
 | `Utils.createRefreshTimer(milliseconds, onTimerFinish)` | `com.infomaniak.core.common.createRefreshTimer` in `com.infomaniak.core:Common`; returns an unstarted `CountDownTimer` with the same 600 ms default. Keep the existing `start()` and `cancel()` calls. |
+| `Utils.getDefaultAcceptedLanguage()` | `com.infomaniak.core.network.utils.Utils.getDefaultAcceptedLanguage` in `Network`; returns the first supported language from the adjusted locale list, or `en`. This is not the HTTP `Accept-Language` header. |
+| `Intent.hasSupportedApplications(context)` | `com.infomaniak.core.common.extensions.hasSupportedApplications` in `Common`; retains package-manager resolution and its package-visibility limits. |
+| `String.toEnumOrThrow<T>()` | Kotlin's `enumValueOf<T>(value)` needs no Core module and requires an exact enum name. Audit call sites that accept lowercase or mixed-case input and explicitly map their input format before migrating; do not rely on Legacy's implicit case conversion. |
+| `Activity.lockOrientationForSmallScreens()` | `com.infomaniak.core.common.extensions.lockOrientationForSmallScreens` in `Common`; preserves the physical-size threshold and leaves the existing orientation unchanged when the screen does not qualify. |
 | `SingleLiveEvent<T>` | `com.infomaniak.core.livedata.SingleLiveEvent` in the dedicated `LiveData` module (`com.infomaniak.core:LiveData`), so Common stays free of LiveData. Deprecated, migration only: preserves constructors, `call()`, single-consumer lifecycle observation, and non-replay of consumed events. Use Flow for new code. |
 
 `currentClassName` in Legacy replaces the **observed** destination: if non-null, it is compared only
