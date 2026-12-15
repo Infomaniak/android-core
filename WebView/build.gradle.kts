@@ -33,6 +33,10 @@ android {
 dependencies {
     implementation(platform(core.compose.bom))
     implementation(core.activity.compose)
+    implementation(core.appcompat)
     implementation(core.compose.foundation)
     implementation(core.kotlinx.serialization.json)
+
+    testImplementation(core.junit)
+    testImplementation(core.robolectric)
 }

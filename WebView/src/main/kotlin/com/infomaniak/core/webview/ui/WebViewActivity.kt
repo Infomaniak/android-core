@@ -20,16 +20,36 @@ package com.infomaniak.core.webview.ui
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.ActivityResultLauncher
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.net.toUri
 import com.infomaniak.core.webview.ui.components.WebView
 import kotlinx.serialization.json.Json
 
+/**
+ * Applies the app's explicit AppCompat light or dark mode at launch without requiring an AppCompat theme.
+ * If neither mode is forced, the activity keeps the host configuration.
+ */
 class WebViewActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        val nightMode = when (AppCompatDelegate.getDefaultNightMode()) {
+            AppCompatDelegate.MODE_NIGHT_YES -> Configuration.UI_MODE_NIGHT_YES
+            AppCompatDelegate.MODE_NIGHT_NO -> Configuration.UI_MODE_NIGHT_NO
+            else -> null
+        }
+
+        if (nightMode != null) {
+            applyOverrideConfiguration(Configuration().apply { uiMode = nightMode })
+        }
+
+        super.attachBaseContext(newBase)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
