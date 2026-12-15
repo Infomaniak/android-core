@@ -17,6 +17,7 @@
   -->
 <resources>
     <string name="anErrorHasOccurred">Παρουσιάστηκε σφάλμα</string>
+    <string name="appVersion">%1$s έκδοση %2$s</string>
     <string name="applicationSourceCode">Προβολή πηγαίου κώδικα</string>
     <string name="browserNotFound">Δεν βρέθηκε πρόγραμμα περιήγησης</string>
     <string name="buttonCancel">Ακύρωση</string>

@@ -17,6 +17,7 @@
   -->
 <resources>
     <string name="anErrorHasOccurred">Ein Fehler ist aufgetreten</string>
+    <string name="appVersion">%1$s Version %2$s</string>
     <string name="applicationSourceCode">Siehe Quellcode</string>
     <string name="browserNotFound">Kein Browser gefunden</string>
     <string name="buttonCancel">Abbrechen</string>
