@@ -8,8 +8,8 @@ plugins {
 
 rootProject.ext {
     legacyCompileSdk = 37
-    // CoreIk dependencies (Network, Sentry…) are compiled against SDK 37.1, so Legacy must match.
-    legacyCompileSdkMinor = 1
+    // CoreIk dependencies (Network, Sentry…) are compiled against SDK 37.2, so Legacy must match.
+    legacyCompileSdkMinor = 2
     legacyMinSdk = 27
 }
 
