@@ -23,9 +23,16 @@ import android.content.ContextWrapper
 import android.content.Intent
 import android.os.CountDownTimer
 import android.os.Looper
+import android.provider.Settings
+import com.infomaniak.core.common.extensions.openAppNotificationSettings
 import com.infomaniak.core.common.extensions.openUrl
 import com.infomaniak.core.common.extensions.removeAccents
+import com.infomaniak.core.common.extensions.requestPermissionsIsPossible
+import com.infomaniak.core.common.extensions.startAppSettingsConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -39,6 +46,48 @@ import java.time.Duration
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], manifest = Config.NONE)
 class LegacyMigrationTest {
+    @Test
+    fun `app settings keep the legacy action category package URI and flags`() {
+        Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
+            val activity = controller.get()
+            activity.startAppSettingsConfig()
+
+            val intent = shadowOf(activity).nextStartedActivity
+            assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
+            assertEquals(setOf(Intent.CATEGORY_DEFAULT), intent.categories)
+            assertEquals("package:${activity.packageName}", intent.dataString)
+            assertNull(intent.extras)
+            assertEquals(0, intent.flags)
+        }
+    }
+
+    @Test
+    fun `notification settings keep the legacy action and app package extra`() {
+        Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
+            val activity = controller.get()
+            activity.openAppNotificationSettings()
+
+            val intent = shadowOf(activity).nextStartedActivity
+            assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, intent.action)
+            assertEquals(setOf(Settings.EXTRA_APP_PACKAGE), intent.extras?.keySet())
+            assertEquals(activity.packageName, intent.getStringExtra(Settings.EXTRA_APP_PACKAGE))
+            assertNull(intent.data)
+            assertNull(intent.categories)
+            assertEquals(0, intent.flags)
+        }
+    }
+
+    @Test
+    fun `permission helper requires a rationale for every permission and accepts an empty array`() {
+        val activity = object : Activity() {
+            override fun shouldShowRequestPermissionRationale(permission: String): Boolean = permission != "no-rationale"
+        }
+
+        assertTrue(activity.requestPermissionsIsPossible(arrayOf("first", "second")))
+        assertFalse(activity.requestPermissionsIsPossible(arrayOf("first", "no-rationale")))
+        assertTrue(activity.requestPermissionsIsPossible(emptyArray()))
+    }
+
     @Test
     fun `openUrl keeps the existing task by default`() {
         Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
