@@ -24,6 +24,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.infomaniak.core.recyclerview.DividerItemDecorator as RecyclerViewDividerItemDecorator
 
 /** Compatibility entry point; new callers should use [RecyclerViewDividerItemDecorator]. */
+@Deprecated(
+    message = "Use com.infomaniak.core.recyclerview.DividerItemDecorator instead. " +
+            "Add the com.infomaniak.core:RecyclerView dependency.",
+)
 class DividerItemDecorator(
     divider: Drawable,
     shouldIgnoreView: ((View) -> Boolean)? = null,

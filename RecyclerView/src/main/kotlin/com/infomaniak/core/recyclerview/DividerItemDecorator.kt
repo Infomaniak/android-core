@@ -24,6 +24,16 @@ import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.roundToInt
 
+/**
+ * Draws horizontal dividers over a vertically laid-out [RecyclerView], without reserving layout space.
+ *
+ * Each divider spans the parent's padded width and starts at the child's top minus its top margin,
+ * adjusted by its rounded vertical translation. All attached children at the smallest [View.getY]
+ * are skipped without calling [shouldIgnoreView]; for the remaining children, a divider is omitted
+ * only if [shouldIgnoreView] returns `true`. A null predicate applies no additional filtering.
+ *
+ * @param divider Drawable whose intrinsic height determines the divider height.
+ */
 class DividerItemDecorator(
     private val divider: Drawable,
     private val shouldIgnoreView: ((View) -> Boolean)? = null,

@@ -55,6 +55,19 @@ class DividerItemDecoratorTest {
     }
 
     @Test
+    fun `draws two dividers for three children without an ignore predicate`() {
+        val parent = createRecyclerView()
+        parent.addChild(top = 10)
+        parent.addChild(top = 30)
+        parent.addChild(top = 50)
+        val divider = RecordingDivider()
+
+        DividerItemDecorator(divider).onDrawOver(Canvas(), parent, RecyclerView.State())
+
+        assertEquals(listOf(Rect(5, 30, 93, 33), Rect(5, 50, 93, 53)), divider.drawnBounds)
+    }
+
+    @Test
     fun `does not draw for an empty RecyclerView or above its only child`() {
         val parent = createRecyclerView()
         val divider = RecordingDivider()
