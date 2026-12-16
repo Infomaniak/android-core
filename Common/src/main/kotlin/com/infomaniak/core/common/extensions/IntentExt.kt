@@ -17,6 +17,7 @@
  */
 package com.infomaniak.core.common.extensions
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -26,6 +27,14 @@ import java.io.Serializable
 
 fun Intent.clearStack() = apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK }
 
+/**
+ * Returns whether the package manager can resolve this intent to a visible activity.
+ *
+ * On Android 11 (API 30) and later, package visibility restrictions can cause this to return `false`
+ * even when a compatible app is installed. The calling app may need to declare matching `<queries>`
+ * in its manifest if it needs to detect those apps.
+ */
+@SuppressLint("QueryPermissionsNeeded")
 fun Intent.hasSupportedApplications(context: Context): Boolean = resolveActivity(context.packageManager) != null
 
 inline fun <reified T : Serializable> Intent.serializableExtra(key: String): T? = when {
