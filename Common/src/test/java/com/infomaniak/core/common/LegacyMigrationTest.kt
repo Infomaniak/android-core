@@ -32,10 +32,10 @@ import android.util.DisplayMetrics
 import com.infomaniak.core.common.extensions.hasSupportedApplications
 import com.infomaniak.core.common.extensions.lockOrientationForSmallScreens
 import com.infomaniak.core.common.extensions.openAppNotificationSettings
+import com.infomaniak.core.common.extensions.openAppSettings
 import com.infomaniak.core.common.extensions.openUrl
 import com.infomaniak.core.common.extensions.removeAccents
-import com.infomaniak.core.common.extensions.requestPermissionsIsPossible
-import com.infomaniak.core.common.extensions.startAppSettingsConfig
+import com.infomaniak.core.common.extensions.shouldShowPermissionRationaleForAll
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -57,7 +57,7 @@ class LegacyMigrationTest {
     fun `app settings keep the legacy action category package URI and flags`() {
         Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
             val activity = controller.get()
-            activity.startAppSettingsConfig()
+            activity.openAppSettings()
 
             val intent = shadowOf(activity).nextStartedActivity
             assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, intent.action)
@@ -90,9 +90,9 @@ class LegacyMigrationTest {
             override fun shouldShowRequestPermissionRationale(permission: String): Boolean = permission != "no-rationale"
         }
 
-        assertTrue(activity.requestPermissionsIsPossible(arrayOf("first", "second")))
-        assertFalse(activity.requestPermissionsIsPossible(arrayOf("first", "no-rationale")))
-        assertTrue(activity.requestPermissionsIsPossible(emptyArray()))
+        assertTrue(activity.shouldShowPermissionRationaleForAll(arrayOf("first", "second")))
+        assertFalse(activity.shouldShowPermissionRationaleForAll(arrayOf("first", "no-rationale")))
+        assertTrue(activity.shouldShowPermissionRationaleForAll(emptyArray()))
     }
 
     @Test
