@@ -20,31 +20,22 @@ package com.infomaniak.core.legacy.views
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.view.View
-import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
-import kotlin.math.roundToInt
+import com.infomaniak.core.recyclerview.DividerItemDecorator as RecyclerViewDividerItemDecorator
 
+/** Compatibility entry point; new callers should use [RecyclerViewDividerItemDecorator]. */
+@Deprecated(
+    message = "Use com.infomaniak.core.recyclerview.DividerItemDecorator instead. " +
+            "Add the com.infomaniak.core:RecyclerView dependency.",
+)
 class DividerItemDecorator(
-    private val divider: Drawable,
-    private val shouldIgnoreView: ((View) -> Boolean)? = null,
+    divider: Drawable,
+    shouldIgnoreView: ((View) -> Boolean)? = null,
 ) : RecyclerView.ItemDecoration() {
 
+    private val delegate = RecyclerViewDividerItemDecorator(divider, shouldIgnoreView)
+
     override fun onDrawOver(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
-        if (parent.childCount == 0) return
-
-        val firstChildY = parent.children.minOf { it.y }
-        val dividerLeft = parent.paddingLeft
-        val dividerRight = parent.width - parent.paddingRight
-
-        // Don't ever try to use index of children again… They are not in order :(
-        parent.children.forEach { child ->
-            if (child.y == firstChildY || shouldIgnoreView?.invoke(child) == true) return@forEach
-
-            val yTranslation = child.translationY.roundToInt()
-            val dividerTop = child.top - (child.layoutParams as RecyclerView.LayoutParams).topMargin + yTranslation
-            val dividerBottom = dividerTop + divider.intrinsicHeight
-            divider.setBounds(dividerLeft, dividerTop, dividerRight, dividerBottom)
-            divider.draw(canvas)
-        }
+        delegate.onDrawOver(canvas, parent, state)
     }
 }

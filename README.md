@@ -137,6 +137,7 @@ Add the corresponding modern module dependency before changing imports. These he
 | `String.toEnumOrThrow<T>()` | Kotlin's `enumValueOf<T>(value)` needs no Core module and requires an exact enum name. Audit call sites that accept lowercase or mixed-case input and explicitly map their input format before migrating; do not rely on Legacy's implicit case conversion. |
 | `Activity.lockOrientationForSmallScreens()` | `com.infomaniak.core.common.extensions.lockOrientationForSmallScreens` in `Common`; preserves the physical-size threshold and leaves the existing orientation unchanged when the screen does not qualify. |
 | `SingleLiveEvent<T>` | `com.infomaniak.core.livedata.SingleLiveEvent` in the dedicated `LiveData` module (`com.infomaniak.core:LiveData`), so Common stays free of LiveData. Deprecated, migration only: preserves constructors, `call()`, single-consumer lifecycle observation, and non-replay of consumed events. Use Flow for new code. |
+| `DividerItemDecorator(divider, shouldIgnoreView)` | Add `com.infomaniak.core:RecyclerView` and import `com.infomaniak.core.recyclerview.DividerItemDecorator`. Constructor arguments and rendering are unchanged. The Legacy import still works but is deprecated. |
 
 `currentClassName` in Legacy replaces the **observed** destination: if non-null, it is compared only
 to the receiver fragment's class name. In contrast, `safelyNavigate(substituteClassName = ...)`

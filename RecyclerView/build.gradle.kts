@@ -29,6 +29,9 @@ dependencies {
     api(core.androidx.recyclerview)
     api(core.androidx.lifecycle.runtime.ktx)
 
+    implementation(core.androidx.core.ktx)
+
     testImplementation(core.junit)
+    testImplementation(core.robolectric)
     androidTestImplementation(core.androidx.junit)
 }
