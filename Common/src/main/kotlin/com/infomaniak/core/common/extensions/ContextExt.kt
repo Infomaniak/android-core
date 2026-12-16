@@ -50,11 +50,11 @@ fun Context.hasPermission(permission: String): Boolean {
 /**
  * Returns whether Android recommends showing a rationale for every permission, not whether a request can be launched.
  */
-fun Activity.requestPermissionsIsPossible(permissions: Array<String>): Boolean {
+fun Activity.shouldShowPermissionRationaleForAll(permissions: Array<String>): Boolean {
     return permissions.all { ActivityCompat.shouldShowRequestPermissionRationale(this, it) }
 }
 
-fun Context.startAppSettingsConfig() {
+fun Activity.openAppSettings() {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
         addCategory(Intent.CATEGORY_DEFAULT)
         data = "package:$packageName".toUri()
@@ -62,7 +62,7 @@ fun Context.startAppSettingsConfig() {
     startActivity(intent)
 }
 
-fun Context.openAppNotificationSettings() {
+fun Activity.openAppNotificationSettings() {
     val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
         putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
     }
