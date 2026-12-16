@@ -28,6 +28,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.browser.customtabs.CustomTabsIntent
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.infomaniak.core.common.R
@@ -44,6 +45,28 @@ fun Context.hasPermissions(permissions: Array<String>): Boolean {
 
 fun Context.hasPermission(permission: String): Boolean {
     return ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+}
+
+/**
+ * Returns whether Android recommends showing a rationale for every permission, not whether a request can be launched.
+ */
+fun Activity.shouldShowPermissionRationaleForAll(permissions: Array<String>): Boolean {
+    return permissions.all { ActivityCompat.shouldShowRequestPermissionRationale(this, it) }
+}
+
+fun Activity.openAppSettings() {
+    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        addCategory(Intent.CATEGORY_DEFAULT)
+        data = "package:$packageName".toUri()
+    }
+    startActivity(intent)
+}
+
+fun Activity.openAppNotificationSettings() {
+    val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+    }
+    startActivity(intent)
 }
 
 fun Context.openUrl(url: String) = openUrl(url, openInNewTask = false)
