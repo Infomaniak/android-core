@@ -129,6 +129,7 @@ Add the corresponding modern module dependency before changing imports. These he
 | `Fragment.safeBinding()` | `com.infomaniak.core.fragmentnavigation.safeBinding`; writable delegate, cleared at view destruction, fails on reads before assignment or after destruction. Assignments made while no view is being created or alive (e.g. late async callbacks) are ignored. |
 | `View.showKeyboard()`, `View.hideKeyboard()`, `Dialog.showKeyboard()` | `com.infomaniak.core.ui.view.extension.showKeyboard` / `hideKeyboard` in `Ui:View`. |
 | `String.removeAccents()` | `com.infomaniak.core.common.extensions.removeAccents`; preserves Legacy's NFD + combining-diacritical-mark removal (not general transliteration). |
+| `Utils.createRefreshTimer(milliseconds, onTimerFinish)` | `com.infomaniak.core.common.createRefreshTimer` in `com.infomaniak.core:Common`; returns an unstarted `CountDownTimer` with the same 600 ms default. Keep the existing `start()` and `cancel()` calls. |
 | `SingleLiveEvent<T>` | `com.infomaniak.core.livedata.SingleLiveEvent` in the dedicated `LiveData` module (`com.infomaniak.core:LiveData`), so Common stays free of LiveData. Deprecated, migration only: preserves constructors, `call()`, single-consumer lifecycle observation, and non-replay of consumed events. Use Flow for new code. |
 
 `currentClassName` in Legacy replaces the **observed** destination: if non-null, it is compared only

@@ -17,6 +17,7 @@
  */
 package com.infomaniak.core.common
 
+import android.os.CountDownTimer
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.time.TimeMark
@@ -27,4 +28,15 @@ fun Instant.toTimeMark(): TimeMark {
     val nowTimeMark = TimeSource.Monotonic.markNow()
     val timeFromNow = this - nowInstant
     return nowTimeMark + timeFromNow
+}
+
+/** Creates an unstarted timer that calls [onTimerFinish] after [milliseconds] unless cancelled. */
+fun createRefreshTimer(milliseconds: Long = 600L, onTimerFinish: () -> Unit): CountDownTimer {
+    return object : CountDownTimer(milliseconds, milliseconds) {
+        override fun onTick(millisUntilFinished: Long) = Unit
+
+        override fun onFinish() {
+            onTimerFinish()
+        }
+    }
 }
