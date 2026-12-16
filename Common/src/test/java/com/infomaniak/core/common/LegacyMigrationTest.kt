@@ -18,12 +18,19 @@
 package com.infomaniak.core.common
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.CountDownTimer
 import android.os.Looper
 import android.provider.Settings
+import android.util.DisplayMetrics
+import com.infomaniak.core.common.extensions.hasSupportedApplications
+import com.infomaniak.core.common.extensions.lockOrientationForSmallScreens
 import com.infomaniak.core.common.extensions.openAppNotificationSettings
 import com.infomaniak.core.common.extensions.openAppSettings
 import com.infomaniak.core.common.extensions.openUrl
@@ -109,6 +116,58 @@ class LegacyMigrationTest {
         val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         assertEquals(Intent.FLAG_ACTIVITY_NEW_TASK, intent.flags and Intent.FLAG_ACTIVITY_NEW_TASK)
         assertEquals("https://infomaniak.com", intent.dataString)
+    }
+
+    @Test
+    fun `hasSupportedApplications requires a default matching activity`() {
+        val context = RuntimeEnvironment.getApplication()
+        val action = "com.infomaniak.core.common.TEST_ACTION"
+        val intent = Intent(action)
+        val filter = IntentFilter(action).apply { addCategory(Intent.CATEGORY_DEFAULT) }
+        val component = ComponentName(context, Activity::class.java)
+        val packageManager = shadowOf(context.packageManager)
+
+        assertFalse(intent.hasSupportedApplications(context))
+
+        packageManager.addActivityIfNotPresent(component)
+        packageManager.addIntentFilterForActivity(component, filter)
+
+        assertTrue(intent.hasSupportedApplications(context))
+    }
+
+    @Test
+    fun `orientation locks below four inches on a long screen only`() {
+        Robolectric.buildActivity(Activity::class.java).setup().use { controller ->
+            val activity = controller.get()
+            val metrics = activity.resources.displayMetrics
+            val configuration = activity.resources.configuration
+            val originalMetrics = DisplayMetrics().apply { setTo(metrics) }
+            val originalScreenLayout = configuration.screenLayout
+
+            try {
+                metrics.xdpi = 100f
+                metrics.ydpi = 100f
+                metrics.heightPixels = 800
+                metrics.widthPixels = 399
+                configuration.screenLayout = Configuration.SCREENLAYOUT_LONG_YES
+
+                activity.lockOrientationForSmallScreens()
+                assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, activity.requestedOrientation)
+
+                activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
+                metrics.widthPixels = 400
+                activity.lockOrientationForSmallScreens()
+                assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR, activity.requestedOrientation)
+
+                metrics.widthPixels = 399
+                configuration.screenLayout = Configuration.SCREENLAYOUT_LONG_NO
+                activity.lockOrientationForSmallScreens()
+                assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR, activity.requestedOrientation)
+            } finally {
+                metrics.setTo(originalMetrics)
+                configuration.screenLayout = originalScreenLayout
+            }
+        }
     }
 
     @Test
