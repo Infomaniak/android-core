@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ Infomaniak Core - Android
+  ~ Copyright (C) 2026 Infomaniak Network SA
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU General Public License as published by
+  ~ the Free Software Foundation, either version 3 of the License, or
+  ~ (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+<resources>
+    <string name="buttonUpdate">Opdater</string>
+    <string name="errorNoAvailableUpdate">Ingen tilgængelig opdatering</string>
+    <string name="errorUpdateInstall">Fejl under opdateringsinstallation</string>
+    <string name="updateAppTitle">Opdatering påkrævet</string>
+    <string name="updateAvailableDescription">For den bedst mulige oplevelse anbefaler vi at opdatere applikationen.</string>
+    <string name="updateAvailableTitle">Opdatering tilgængelig!</string>
+    <string name="updateInstallButton">Installer</string>
+    <string name="updateRequiredDescription">Din applikationsversion understøttes ikke længere.\nInstaller den nyeste version og drag fordel af de nyeste forbedringer og nye funktioner.</string>
+</resources>
