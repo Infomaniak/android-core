@@ -23,5 +23,5 @@
     <string name="updateAvailableDescription">Saadaksesi parhaan mahdollisen kokemuksen suosittelemme sovelluksen päivittämistä.</string>
     <string name="updateAvailableTitle">Päivitys saatavilla!</string>
     <string name="updateInstallButton">Asenna</string>
-    <string name="updateRequiredDescription">Sovellusversiosi ei enää tueta.\nAsenna uusin versio ja hyödy uusimmista parannuksista ja uusista ominaisuuksista.</string>
+    <string name="updateRequiredDescription">Sovellusversiotasi ei enää tueta.\nAsenna uusin versio ja hyödy uusimmista parannuksista ja uusista ominaisuuksista.</string>
 </resources>
