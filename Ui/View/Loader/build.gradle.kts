@@ -27,5 +27,6 @@ android {
 dependencies {
     implementation(project(":Ui:View"))
 
+    api(core.appcompat)
     api(core.material)
 }

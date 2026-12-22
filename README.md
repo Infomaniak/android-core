@@ -174,7 +174,12 @@ Keep `":Core:Legacy"` included if the app still uses other Legacy APIs.
 `LoaderTextView` and `LoaderCardView` are available in the standalone `Ui/View/Loader` module.
 They render and animate like the Legacy versions and do not depend on Legacy. The `loader_corner`
 and `loader_useDarkColor` attributes, and the `loaderDefault` and `loaderDarkerDefault` colors
-(including their night values), keep the same names. The Legacy classes remain available for now.
+(including their night values), keep the same names. As in Legacy, only `LoaderTextView` reads
+`loader_corner` and `loader_useDarkColor`; `LoaderCardView` ignores them. The Legacy classes remain available for now.
+
+While an app depends on both Legacy and this module, both declare these attributes and colors with identical
+names and values, so resource merging is unaffected. Keep them in sync until the Legacy copies are removed,
+because merged resources share the same final names and a divergence would make the winning value depend on priority.
 
 To migrate:
 

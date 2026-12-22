@@ -26,7 +26,6 @@ import android.view.View.MeasureSpec.getSize
 import android.view.View.MeasureSpec.makeMeasureSpec
 import androidx.appcompat.widget.AppCompatTextView
 import androidx.core.content.ContextCompat
-import com.infomaniak.core.ui.view.loader.R
 import com.infomaniak.core.ui.view.extension.getAttributes
 import kotlin.math.min
 

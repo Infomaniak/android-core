@@ -25,7 +25,6 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import com.google.android.material.card.MaterialCardView
-import com.infomaniak.core.ui.view.loader.R
 
 class LoaderCardView @JvmOverloads constructor(
     context: Context,
