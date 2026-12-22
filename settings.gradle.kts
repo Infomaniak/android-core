@@ -98,6 +98,7 @@ include(
     ":Ui:View",
     ":Ui:View:Confetti",
     ":Ui:View:EdgeToEdge",
+    ":Ui:View:Loader",
     ":Ui:View:PrimaryPalette",
     ":WebView",
 )

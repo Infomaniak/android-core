@@ -49,7 +49,7 @@ utilities across Infomaniak apps. Designed for JDK 17+, minSdk 27, compiled SDK 
 - **Ui:Compose**: Modern Compose components
     - Theme: `Ui/Compose/Theme/src/main/`
     - Components: `Ui/Compose/BottomStickyButtonScaffolds/`, `Basics/`
-- **Ui:View**: Legacy XML components (SharedViews, EdgeToEdge)
+- **Ui:View**: Legacy XML components (SharedViews, EdgeToEdge, Confetti, Loader skeleton views)
 - **CrossAppLogin**: Cross-application authentication
 
 ### Utilities & Features
