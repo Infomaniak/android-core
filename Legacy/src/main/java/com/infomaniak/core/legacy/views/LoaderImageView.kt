@@ -17,6 +17,7 @@
  */
 package com.infomaniak.core.legacy.views
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -26,8 +27,11 @@ import android.graphics.drawable.Icon
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.content.ContextCompat
-import com.infomaniak.core.legacy.R
+import com.infomaniak.core.ui.view.loader.LoaderController
+import com.infomaniak.core.ui.view.loader.LoaderView
+import com.infomaniak.core.ui.view.loader.R
 
+@SuppressLint("RestrictedApi") // LoaderController and LoaderView are shared with Legacy on purpose
 class LoaderImageView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

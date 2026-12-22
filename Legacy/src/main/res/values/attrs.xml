@@ -17,11 +17,6 @@
   -->
 <resources>
 
-    <declare-styleable name="LoaderTextView">
-        <attr name="loader_corner" format="dimension" />
-        <attr name="loader_useDarkColor" format="boolean" />
-    </declare-styleable>
-
     <declare-styleable name="EndIconTextInputLayout">
         <attr name="endIconPadding" format="dimension" />
     </declare-styleable>

@@ -18,61 +18,14 @@
 package com.infomaniak.core.legacy.views
 
 import android.content.Context
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.util.AttributeSet
-import android.view.View
-import androidx.core.content.ContextCompat
-import androidx.core.view.children
-import com.google.android.material.card.MaterialCardView
-import com.infomaniak.core.legacy.R
 
+@Deprecated(
+    "Use the Core:Ui:View:Loader module instead",
+    ReplaceWith("LoaderCardView", "com.infomaniak.core.ui.view.loader.LoaderCardView"),
+)
 class LoaderCardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
-) : MaterialCardView(context, attrs, defStyleAttr), LoaderView {
-
-    private var loaderController: LoaderController = LoaderController(this)
-    private var defaultColorResource = ContextCompat.getColor(context, R.color.loaderDefault)
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        loaderController.onDraw(canvas)
-    }
-
-    private fun setChildrenVisibility(isVisible: Boolean) {
-        for (view in children) {
-            view.visibility = if (isVisible) View.VISIBLE else View.INVISIBLE
-        }
-    }
-
-    fun startLoading() {
-        loaderController.startLoading()
-    }
-
-    fun stopLoading() {
-        loaderController.stopLoading()
-    }
-
-    fun start() {
-        startLoading()
-        setChildrenVisibility(false)
-    }
-
-    fun stop() {
-        stopLoading()
-        setChildrenVisibility(true)
-    }
-
-    override fun setRectColor(rectPaint: Paint) {
-        rectPaint.color = defaultColorResource
-    }
-
-    override fun valueSet(): Boolean = false
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        loaderController.removeAnimatorUpdateListener()
-    }
-}
+) : com.infomaniak.core.ui.view.loader.LoaderCardView(context, attrs, defStyleAttr)

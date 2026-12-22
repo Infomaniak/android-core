@@ -81,10 +81,6 @@
     <color name="pink">#ED2C6E</color>
     <color name="red">#D9283A</color>
 
-    <!-- Color loader -->
-    <color name="loaderDefault">#D7D7D7</color>
-    <color name="loaderDarkerDefault">#B4B4B4</color>
-
     <array name="organizationColors">
         <item>#7974B4</item>
         <item>#3990BB</item>

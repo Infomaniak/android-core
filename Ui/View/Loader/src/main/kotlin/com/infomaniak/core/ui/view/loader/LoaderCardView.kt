@@ -26,7 +26,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import com.google.android.material.card.MaterialCardView
 
-class LoaderCardView @JvmOverloads constructor(
+open class LoaderCardView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,

@@ -29,7 +29,7 @@ import androidx.core.content.ContextCompat
 import com.infomaniak.core.ui.view.extension.getAttributes
 import kotlin.math.min
 
-class LoaderTextView @JvmOverloads constructor(
+open class LoaderTextView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,

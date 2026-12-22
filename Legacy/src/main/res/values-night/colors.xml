@@ -26,8 +26,4 @@
     <color name="backgroundSecondary">#242424</color>
     <color name="border">#6F7071</color>
     <color name="divider">#222324</color>
-
-    <!-- Color loader -->
-    <color name="loaderDefault">#666666</color>
-    <color name="loaderDarkerDefault">#777777</color>
 </resources>
