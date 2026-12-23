@@ -18,65 +18,14 @@
 package com.infomaniak.core.legacy.views
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.Icon
 import android.util.AttributeSet
-import androidx.appcompat.widget.AppCompatImageView
-import androidx.core.content.ContextCompat
-import com.infomaniak.core.legacy.R
 
+@Deprecated(
+    "Use the Core:Ui:View:Loader module instead",
+    ReplaceWith("LoaderImageView", "com.infomaniak.core.ui.view.loader.LoaderImageView"),
+)
 class LoaderImageView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
-) : AppCompatImageView(context, attrs, defStyleAttr), LoaderView {
-
-    private var loaderController: LoaderController = LoaderController(this)
-    private var defaultColorResource = ContextCompat.getColor(context, R.color.loaderDefault)
-
-    fun resetLoader() {
-        if (drawable != null) {
-            super.setImageDrawable(null)
-            loaderController.startLoading()
-        }
-    }
-
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
-        loaderController.onDraw(canvas)
-    }
-
-    override fun setRectColor(rectPaint: Paint) {
-        rectPaint.color = defaultColorResource
-    }
-
-    override fun valueSet(): Boolean = drawable != null
-
-    override fun setImageBitmap(bm: Bitmap) {
-        super.setImageBitmap(bm)
-        loaderController.stopLoading()
-    }
-
-    override fun setImageDrawable(drawable: Drawable?) {
-        super.setImageDrawable(drawable)
-        loaderController.stopLoading()
-    }
-
-    override fun setImageIcon(icon: Icon?) {
-        super.setImageIcon(icon)
-        loaderController.stopLoading()
-    }
-
-    override fun setImageResource(resId: Int) {
-        super.setImageResource(resId)
-        loaderController.stopLoading()
-    }
-
-    override fun onDetachedFromWindow() {
-        super.onDetachedFromWindow()
-        loaderController.removeAnimatorUpdateListener()
-    }
-}
+) : com.infomaniak.core.ui.view.loader.LoaderImageView(context, attrs, defStyleAttr)

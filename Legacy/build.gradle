@@ -51,6 +51,7 @@ dependencies {
     // New Core via composite build: will be substituted to the included build project
     implementation("com.infomaniak.core:Network")
     implementation("com.infomaniak.core:RecyclerView")
+    api("com.infomaniak.core:Ui.View.Loader")
 
     api core.kotlinx.coroutines.android
     api core.kotlinx.coroutines.test

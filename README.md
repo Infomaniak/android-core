@@ -169,6 +169,31 @@ After updating the app's pinned Core revision:
 
 Keep `":Core:Legacy"` included if the app still uses other Legacy APIs.
 
+### Loader views
+
+`LoaderTextView`, `LoaderCardView`, and `LoaderImageView` are available in the standalone `Ui/View/Loader` module.
+They render and animate like the Legacy versions and do not depend on Legacy. The module owns the `loader_corner`
+and `loader_useDarkColor` attributes and the `loaderDefault` and `loaderDarkerDefault` colors (including their night
+values). As in Legacy, only `LoaderTextView` reads `loader_corner` and `loader_useDarkColor`; `LoaderCardView` and
+`LoaderImageView` ignore them.
+
+Legacy now depends on this module: its `LoaderTextView`, `LoaderCardView`, and `LoaderImageView` are deprecated
+subclasses of the module classes, so existing layouts keep inflating them with the same behavior. The loader attributes and colors are no longer
+declared by Legacy, so `com.infomaniak.core.legacy.R` no longer exposes them.
+
+To migrate:
+
+1. Add `implementation(core.infomaniak.core.ui.view.loader)` (equivalently,
+   `implementation("com.infomaniak.core:Ui.View.Loader")`). The composite plugin resolves it automatically.
+2. Replace `com.infomaniak.core.legacy.views.LoaderTextView`, `LoaderCardView`, and `LoaderImageView` with
+   `com.infomaniak.core.ui.view.loader.LoaderTextView`, `LoaderCardView`, and `LoaderImageView` in Kotlin imports
+   and XML layouts.
+3. Replace any `com.infomaniak.core.legacy.R.color.loader*`, `R.attr.loader_*`, or `R.styleable.LoaderTextView*`
+   references with their `com.infomaniak.core.ui.view.loader.R` equivalents. XML references (`@color/loaderDefault`,
+   `app:loader_corner`, …) need no change.
+
+`LoaderAdapter` and `item_loading` are not part of this module.
+
 ## What does Core contain?
 
 * Modules with shared code (extensions, helpers, features, etc.)
