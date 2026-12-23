@@ -26,10 +26,8 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader.TileMode
 import android.view.animation.LinearInterpolator
-import androidx.annotation.RestrictTo
 
-@RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-class LoaderController(private val loaderView: LoaderView) : AnimatorUpdateListener {
+internal class LoaderController(private val loaderView: LoaderView) : AnimatorUpdateListener {
 
     private lateinit var rectPaint: Paint
     private var linearGradient: LinearGradient? = null

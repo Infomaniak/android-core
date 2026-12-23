@@ -18,10 +18,8 @@
 package com.infomaniak.core.ui.view.loader
 
 import android.graphics.Paint
-import androidx.annotation.RestrictTo
 
-@RestrictTo(RestrictTo.Scope.LIBRARY_GROUP)
-interface LoaderView {
+internal interface LoaderView {
     fun setRectColor(rectPaint: Paint)
     fun invalidate()
     fun valueSet(): Boolean
