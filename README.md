@@ -2,14 +2,13 @@
 
 Infomaniak Core is a modular Android library used across multiple projects.
 It can be consumed locally using **Gradle Composite Builds**, enabling fast development
-without publishing artifacts, while still supporting the historical **Legacy** module.
+without publishing artifacts.
 
 ## Overview
 
 This repository contains:
 
-* The **new modular Core**, designed to be consumed via **composite builds**
-* The **Legacy** module, kept for backward compatibility
+* The **modular Core**, designed to be consumed via **composite builds**
 * Shared resources, models, and networking utilities
 
 The composite build integration is powered by the Gradle **Settings plugin**:
@@ -69,53 +68,6 @@ dependencies {
 📘 The full mapping logic (module name → project path) is documented in the
 **KDoc of [com.infomaniak.core.composite.CoreCompositePlugin](build-logic/composite/src/main/kotlin/com/infomaniak/core/composite/CoreCompositePlugin.kt)**.
 
-## Legacy module support (build-time)
-
-The composite plugin also supports the **Legacy** module located inside Core.
-
-### Enable Legacy
-
-In `settings.gradle.kts` of the host project:
-
-```kotlin
-include(":Core:Legacy")
-```
-
-### Use Legacy
-
-```kotlin
-dependencies {
-    implementation(project(":Core:Legacy"))
-}
-```
-
-📘 All Legacy-related rules and behavior are documented in the plugin KDoc.
-
-## Legacy runtime initialization
-
-Init the `InfomaniakCore` object in `MainApplication` and configure it like this :
-
-```kt
-InfomaniakCore.init(
-    this,
-    BuildConfig.VERSION_NAME,
-    BuildConfig.API_APP_TOKEN,
-    BuildConfig.VERSION_CODE,
-    BuildConfig.DEBUG
-)
-```
-
-You'll be able to call the method `getHeaders()` everywhere in your app, as long as you've initialized the InfomaniakCore library in
-`MainApplication`. Like this example :
-
-```kt
-val request = Request.Builder()
-    .url(url)
-    .headers(getHeaders())
-    .post(requestBody)
-    .build()
-```
-
 ## Migrating remaining Legacy utilities
 
 Add the corresponding modern module dependency before changing imports. These helpers do not depend on Legacy.
@@ -137,7 +89,7 @@ Add the corresponding modern module dependency before changing imports. These he
 | `String.toEnumOrThrow<T>()` | Kotlin's `enumValueOf<T>(value)` needs no Core module and requires an exact enum name. Audit call sites that accept lowercase or mixed-case input and explicitly map their input format before migrating; do not rely on Legacy's implicit case conversion. |
 | `Activity.lockOrientationForSmallScreens()` | `com.infomaniak.core.common.extensions.lockOrientationForSmallScreens` in `Common`; preserves the physical-size threshold and leaves the existing orientation unchanged when the screen does not qualify. |
 | `SingleLiveEvent<T>` | `com.infomaniak.core.livedata.SingleLiveEvent` in the dedicated `LiveData` module (`com.infomaniak.core:LiveData`), so Common stays free of LiveData. Deprecated, migration only: preserves constructors, `call()`, single-consumer lifecycle observation, and non-replay of consumed events. Use Flow for new code. |
-| `DividerItemDecorator(divider, shouldIgnoreView)` | Add `com.infomaniak.core:RecyclerView` and import `com.infomaniak.core.recyclerview.DividerItemDecorator`. Constructor arguments and rendering are unchanged. The Legacy import still works but is deprecated. |
+| `DividerItemDecorator(divider, shouldIgnoreView)` | Add `com.infomaniak.core:RecyclerView` and import `com.infomaniak.core.recyclerview.DividerItemDecorator`. Constructor arguments and rendering are unchanged. |
 
 `currentClassName` in Legacy replaces the **observed** destination: if non-null, it is compared only
 to the receiver fragment's class name. In contrast, `safelyNavigate(substituteClassName = ...)`
@@ -145,10 +97,8 @@ replaces the **expected** class and still checks the actual destination. Do not 
 parameters mechanically. The deprecated bridge intentionally retains the former behavior without
 weakening either modern `safelyNavigate` overload. It does not catch invalid navigation actions.
 
-Confirmed migration consumers include kDrive's `Context.openSupport`, `FileListFragment`, `FileInfoActionsBottomSheetDialog`,
-`MainViewModel`, `FileController`, and `NotificationUtils`; and kMail's `NavigationExt`,
-`EncryptionUtils.onReadMoreClicked`, `InputAlertDialog`, and `NotificationUtils`. Apps must update their pinned Core revision separately.
-This does not remove all remaining Legacy dependencies or resources from either app.
+The Legacy module has been removed from Core. Apps must complete these migrations
+before or together with updating their pinned Core revision.
 
 ### Confetti
 
@@ -156,7 +106,7 @@ Confetti has moved from `Legacy/Confetti` to the standalone `Ui/View/Confetti` m
 It uses the shared Android library configuration and does not depend on Legacy.
 Animation APIs and dimension resource names are unchanged, but the module path and package have changed.
 
-After updating the app's pinned Core revision:
+When updating the app's pinned Core revision, migrate Confetti in the same change:
 
 1. Replace `implementation(project(":Core:Legacy:Confetti"))` with
    `implementation(core.infomaniak.core.ui.view.confetti)` (equivalently,
@@ -167,7 +117,6 @@ After updating the app's pinned Core revision:
    `com.infomaniak.core.ui.view.confetti` in imports, including `CommonConfetti`, `ConfettiSource`,
    `R`, and any `confetto` classes.
 
-Keep `":Core:Legacy"` included if the app still uses other Legacy APIs.
 
 ### Loader views
 
@@ -177,9 +126,8 @@ and `loader_useDarkColor` attributes and the `loaderDefault` and `loaderDarkerDe
 values). As in Legacy, only `LoaderTextView` reads `loader_corner` and `loader_useDarkColor`; `LoaderCardView` and
 `LoaderImageView` ignore them.
 
-Legacy now depends on this module: its `LoaderTextView`, `LoaderCardView`, and `LoaderImageView` are deprecated
-subclasses of the module classes, so existing layouts keep inflating them with the same behavior. The loader attributes and colors are no longer
-declared by Legacy, so `com.infomaniak.core.legacy.R` no longer exposes them.
+On older Core revisions, the Legacy loader classes were deprecated subclasses of these module classes.
+They no longer exist after this removal, so apps must migrate their Kotlin imports and XML layouts to the module classes.
 
 To migrate:
 
@@ -212,7 +160,6 @@ This class documents:
 * Dependency substitution rules
 * Module name mapping
 * Custom Core root paths
-* Legacy integration behavior
 
 ## License
 

@@ -47,33 +47,6 @@ import java.io.File
  *
  * ---
  *
- * ## Legacy module support
- *
- * The plugin also supports the **Legacy** module located inside the Core repository.
- *
- * To enable it, simply declare the module in the host project's `settings.gradle(.kts)`:
- *
- * ```kotlin
- * include(":Core:Legacy")
- * ```
- *
- * When declared, the plugin automatically remaps the `:Legacy` project to:
- *
- * `${coreRootPath}/Legacy`
- *
- * This allows the Legacy module to be used as a regular Gradle project:
- *
- * ```kotlin
- * dependencies {
- *     implementation(project(":Core:Legacy"))
- * }
- * ```
- *
- * This approach keeps backward compatibility with the historical Legacy module
- * while allowing Core to be consumed through a composite build.
- *
- * ---
- *
  * ## Custom Core root path
  *
  * You can change the relative path to the Core directory by setting [coreRootPath](com.infomaniak.core.composite.CompositeConfigArgsExtension.coreRootPath).
@@ -111,7 +84,6 @@ class CoreCompositePlugin : Plugin<Settings> {
             ensureCoreLocalProperties(target, coreRootDir)
 
             target.includeBuild(compositeArgs.coreRootPath) {
-                // Support for :Core:Legacy
                 // Rename include build name to avoid a Gradle name collision with an existing ':Core' project in the main build
                 name = "${compositeArgs.coreRootPath}Ik"
 

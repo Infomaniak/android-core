@@ -62,12 +62,6 @@ utilities across Infomaniak apps. Designed for JDK 17+, minSdk 27, compiled SDK 
 - **Notifications**: Push notification handling
 - **Stores**: In-app review and update support
 
-### Legacy Support
-
-- **Legacy**: Backward compatibility module
-    - Use: `implementation(project(":Core:Legacy"))`
-    - Init in Application: `InfomaniakCore.init(...)`
-
 ## Patterns & Conventions
 
 - **Commits and pull requests**: Use Conventional Commits syntax for commit messages and pull request titles (e.g., `fix(contact-card): remove cache prefix from VCard filename`).
@@ -120,7 +114,6 @@ find Common/src/test -name "*.kt"
 
 - **Composite build**: Changes in Core are immediately available in consuming projects
 - **Dependency mapping**: Modules use Maven coordinates but resolve locally
-- **Legacy init**: Must call `InfomaniakCore.init()` in consuming app's Application class
 - **Ktor client**: Use the canonical `createHttpClient(...)` factory under `Network/Ktor/src/main/kotlin/CreateHttpClient.kt` for consistent setup
 
 ## Pre-PR Checks
