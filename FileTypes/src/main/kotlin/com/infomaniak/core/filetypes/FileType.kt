@@ -60,7 +60,6 @@ enum class FileType(val icon: ImageVector, private val colorLight: Color, privat
     }
 
     companion object {
-        // TODO: Delete `String.guessMimeType()` from Legacy, and use this instead
         /** Returns the MIME type for the file name's extension, or null if it is missing or unknown. */
         fun guessMimeTypeFromFileName(fileName: String): String? {
             return fileName.extractExtension()?.let { extension ->

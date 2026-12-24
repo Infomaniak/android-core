@@ -3,7 +3,7 @@
 > **Read `AGENTS.md` first** for module map and conventions. This file covers build, CI, and validation.
 
 ## Overview
-Infomaniak Android Core — a modular shared library consumed by all Infomaniak Android apps via **Gradle Composite Builds**. Contains ~50 Gradle modules (Auth, Network, Ui, Ktor, Notifications, etc.) plus a `Legacy` module for backward compatibility.
+Infomaniak Android Core — a modular shared library consumed by all Infomaniak Android apps via **Gradle Composite Builds**. Contains ~50 Gradle modules (Auth, Network, Ui, Ktor, Notifications, etc.).
 
 ## Build & Test (CI: `.github/workflows/android.yml`)
 ```bash
@@ -23,7 +23,6 @@ The plugin substitutes `com.infomaniak.core:*` GAV coords with local project pat
 ## Project Layout
 ```
 <ModuleName>/           # One directory per module (Auth, Ktor, Ui, Login, Matomo…)
-Legacy/                 # Backward-compatible monolithic module
 build-logic/
 ├── composite/          # CoreCompositePlugin (settings plugin for host apps)
 └── composeLint/        # Shared Compose lint checks
